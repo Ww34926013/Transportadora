@@ -1,0 +1,27 @@
+package com.transporte.dao;
+
+import java.net.ConnectException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+
+public class UsuarioDao {
+	public static Connection getConnection() {
+		
+		Connection con = null;
+
+        try {
+            String url = "jdbc:postgresql://localhost:5432/minha_base";
+            String usuario = "meu_usuario";
+            String senha = "minha_senha";
+
+            con = DriverManager.getConnection(url, usuario, senha);
+
+        } catch (Exception e) {
+            System.out.println("Erro ao conectar ao PostgreSQL");
+            e.printStackTrace();
+        }
+
+        return con;
+	}
+
+}

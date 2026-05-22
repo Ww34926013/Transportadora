@@ -1,0 +1,250 @@
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cadastrar Motorista</title>
+
+<style>
+:root {
+    --bg:#0a0a0f;
+    --panel:#121218;
+    --text:#e6e6e6;
+    --border:#1c1c24;
+    --primary:#3b82f6;
+    --error:#ef4444;
+}
+
+body {
+    background:var(--bg);
+    font-family:Arial;
+    color:var(--text);
+    margin:0;
+}
+
+.container {
+    width:480px;
+    margin:50px auto;
+}
+
+.card {
+    background:var(--panel);
+    padding:25px;
+    border-radius:12px;
+    border:1px solid var(--border);
+}
+
+h2 {
+    margin-top:0;
+}
+
+/* inputs */
+input, select {
+    width:100%;
+    padding:10px;
+    margin:6px 0 4px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#0f0f14;
+    color:var(--text);
+}
+
+input:focus, select:focus {
+    border-color:var(--primary);
+    outline:none;
+}
+
+/* erro */
+.error {
+    font-size:12px;
+    color:var(--error);
+    height:14px;
+}
+
+/* botão */
+button {
+    width:100%;
+    padding:10px;
+    background:var(--primary);
+    border:none;
+    color:white;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+button:hover {
+    opacity:0.9;
+    cursor:pointer;
+}
+
+.btn-voltar {
+    display:inline-block;
+    margin-bottom:10px;
+    color:var(--primary);
+    text-decoration:none;
+}
+
+.erro {
+    color:var(--error);
+    text-align:center;
+    margin-bottom:10px;
+}
+</style>
+
+<script>
+function validarForm(e) {
+    let valid = true;
+
+    const nome = document.querySelector("[name=nome]");
+    const cpf = document.querySelector("[name=cpf]");
+    const nascimento = document.querySelector("[name=nascimento]");
+    const telefone = document.querySelector("[name=telefone]");
+    const cnh = document.querySelector("[name=cnh]");
+    const categoria = document.querySelector("[name=categoria]");
+    const validade = document.querySelector("[name=validade]");
+    const vinculo = document.querySelector("[name=vinculo]");
+    const status = document.querySelector("[name=status]");
+
+    document.querySelectorAll(".error").forEach(el => el.textContent = "");
+
+    function setError(input, msg) {
+        input.nextElementSibling.textContent = msg;
+        valid = false;
+    }
+
+    // nome
+    if (nome.value.trim().length < 3) {
+        setError(nome, "Nome inválido");
+    }
+
+    // CPF simples (11 dígitos)
+    const cpfLimpo = cpf.value.replace(/\D/g, "");
+    if (cpfLimpo.length !== 11) {
+        setError(cpf, "CPF inválido");
+    }
+
+    // nascimento
+    if (!nascimento.value) {
+        setError(nascimento, "Informe a data");
+    }
+
+    // telefone
+    if (telefone.value.trim().length < 8) {
+        setError(telefone, "Telefone inválido");
+    }
+
+    // CNH
+    if (cnh.value.trim().length < 5) {
+        setError(cnh, "CNH inválida");
+    }
+
+    // categoria
+    if (!categoria.value) {
+        setError(categoria, "Selecione");
+    }
+
+    // validade
+    if (!validade.value) {
+        setError(validade, "Informe validade");
+    }
+
+    // vínculo
+    if (!vinculo.value) {
+        setError(vinculo, "Selecione");
+    }
+
+    // status
+    if (!status.value) {
+        setError(status, "Selecione");
+    }
+
+    if (!valid) e.preventDefault();
+    return valid;
+}
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<a href="MotoristaServlet?action=listar" class="btn-voltar">⬅ Voltar</a>
+
+<h2>Cadastrar Motorista</h2>
+
+<c:if test="${not empty erro}">
+    <div class="erro">${erro}</div>
+</c:if>
+
+<form action="MotoristaServlet"
+      method="post"
+      onsubmit="validarForm(event)">
+
+    <input type="hidden" name="action" value="salvar">
+
+    <label>Nome</label>
+    <input type="text" name="nome">
+    <div class="error"></div>
+
+    <label>CPF</label>
+    <input type="text" name="cpf" placeholder="000.000.000-00">
+    <div class="error"></div>
+
+    <label>Data de Nascimento</label>
+    <input type="date" name="nascimento">
+    <div class="error"></div>
+
+    <label>Telefone</label>
+    <input type="text" name="telefone">
+    <div class="error"></div>
+
+    <label>Número da CNH</label>
+    <input type="text" name="cnh">
+    <div class="error"></div>
+
+    <label>Categoria CNH</label>
+    <select name="categoria">
+        <option value="">Selecione</option>
+        <option>A</option>
+        <option>B</option>
+        <option>C</option>
+        <option>D</option>
+        <option>E</option>
+    </select>
+    <div class="error"></div>
+
+    <label>Validade CNH</label>
+    <input type="date" name="validade">
+    <div class="error"></div>
+
+    <label>Tipo de Vínculo</label>
+    <select name="vinculo">
+        <option value="">Selecione</option>
+        <option>Funcionário</option>
+        <option>Agregado</option>
+        <option>Terceiro</option>
+    </select>
+    <div class="error"></div>
+
+    <label>Status</label>
+    <select name="status">
+        <option value="">Selecione</option>
+        <option>Ativo</option>
+        <option>Inativo</option>
+        <option>Suspenso</option>
+    </select>
+    <div class="error"></div>
+
+    <button type="submit">Salvar</button>
+
+</form>
+
+</div>
+</div>
+
+</body>
+</html>

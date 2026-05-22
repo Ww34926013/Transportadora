@@ -1,0 +1,63 @@
+package com.transporte.dao;
+
+import java.net.ConnectException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.transporte.bean.Usuario;
+
+public class UsuarioDao {
+	public static Connection getConnection() {
+		
+		Connection con = null;
+
+        try {
+            String url = "jdbc:postgresql://postgres-dev.saas.gwsistemas.com.br:5432/postgres";
+            String usuario = "dbmasteruser";
+            String senha = "b12alpha1";
+
+            con = DriverManager.getConnection(url, usuario, senha);
+
+            System.out.println("Conectado com sucesso!");
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao conectar");
+            e.printStackTrace();
+        }
+
+        return con;
+	}
+	
+	public static List<Usuario> getAllUsuarios(){
+		List<Usuario> list = new ArrayList<Usuario>();
+		try {
+			Connection con = getConnection();
+			PreparedStatement ps = (PreparedStatement) con.prepareStatement("select * from usuario");
+			ResultSet rs = ps.executeQuery();
+			
+			while(rs.next()) {
+				Usuario usuario = new Usuario();
+				usuario.setId(rs.getInt("id"));
+				usuario.setNome(rs.getNString("nome"));
+				usuario.setPassword(rs.getString("password"));
+				usuario.setEmail(rs.getString("email"));
+				usuario.setPais(rs.getString("pais"));
+				
+				list.add(usuario);
+				
+				
+			}
+			
+		} catch (Exception e) {
+			// TODO: handle exception
+			System.out.println(e);
+		}
+		
+	}
+
+}

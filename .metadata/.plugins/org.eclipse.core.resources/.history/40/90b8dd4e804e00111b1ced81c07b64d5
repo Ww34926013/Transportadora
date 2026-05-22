@@ -1,0 +1,377 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+
+<title>Novo Cliente</title>
+
+<style>
+
+/* =========================
+   MESMO PADRÃO MOTORISTA
+========================= */
+
+:root {
+    --bg: #0a0a0f;
+    --panel: #121218;
+    --text: #e6e6e6;
+    --border: #1c1c24;
+    --primary: #3b82f6;
+    --error: #ef4444;
+    --success: #22c55e;
+}
+
+body{
+    background: var(--bg);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:100%;
+    max-width:900px;
+    padding:20px;
+}
+
+.card{
+    background:var(--panel);
+    padding:30px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    box-shadow:0 10px 25px rgba(0,0,0,0.5);
+}
+
+h2{
+    margin-top:0;
+    font-size:1.5rem;
+    border-bottom:1px solid var(--border);
+    padding-bottom:10px;
+    margin-bottom:20px;
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    font-size:13px;
+    color:#aaa;
+    font-weight:600;
+}
+
+input, select, textarea{
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#16161d;
+    color:#ccc;
+}
+
+input:focus,
+select:focus{
+    border-color:var(--primary);
+    outline:none;
+    background:#1c1c26;
+    color:#fff;
+}
+
+.grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.grid-3{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:15px;
+}
+
+/* BOTÕES PADRÃO MOTORISTA */
+.btn-voltar{
+    display:inline-flex;
+    align-items:center;
+    margin-bottom:15px;
+    color:var(--primary);
+    text-decoration:none;
+    font-size:14px;
+}
+
+.btn-salvar{
+    width:100%;
+    padding:12px;
+    background:var(--primary);
+    border:none;
+    color:white;
+    border-radius:8px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.btn-salvar:hover{
+    filter:brightness(1.1);
+}
+
+/* MENSAGENS */
+.msg{
+    padding:10px;
+    border-radius:6px;
+    margin-bottom:20px;
+    text-align:center;
+}
+
+.error-msg{
+    background:rgba(239,68,68,0.1);
+    border:1px solid var(--error);
+    color:var(--error);
+}
+
+.success-msg{
+    background:rgba(34,197,94,0.1);
+    border:1px solid var(--success);
+    color:var(--success);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<!-- VOLTAR (FALTAVA ISSO) -->
+<a href="ClienteServlet?action=listar"
+   class="btn-voltar">
+
+   ⬅ Voltar para Listagem
+
+</a>
+
+<h2>Novo Cadastro de Cliente</h2>
+
+<!-- ERRO -->
+<c:if test="${not empty erro}">
+    <div class="msg error-msg">
+        ${erro}
+    </div>
+</c:if>
+
+<!-- SUCESSO -->
+<c:if test="${param.sucesso == '1'}">
+    <div class="msg success-msg">
+        Cliente cadastrado com sucesso!
+    </div>
+</c:if>
+
+<form action="ClienteServlet"
+      method="post"
+      onsubmit="return validarForm()">
+
+<input type="hidden" name="action" value="salvar">
+
+<!-- DADOS PRINCIPAIS -->
+<div class="grid-2">
+
+    <div>
+        <label>Razão Social</label>
+        <input type="text" name="razaoSocial" required>
+    </div>
+
+    <div>
+        <label>Nome Fantasia</label>
+        <input type="text" name="nomeFantasia">
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Tipo Pessoa</label>
+        <select name="tipoPessoa" required>
+            <option value="PF">Pessoa Física</option>
+            <option value="PJ">Pessoa Jurídica</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Documento (CPF/CNPJ)</label>
+        <input type="text" id="documento" name="documento" required>
+    </div>
+
+</div>
+
+<!-- DATA -->
+<label>Data Nascimento / Fundação</label>
+<input type="date" name="dataNascimentoFundacao">
+
+<!-- FLAGS -->
+<div class="grid-2">
+
+    <div>
+        <label><input type="checkbox" name="issRetidoFonte"> ISS Retido</label>
+    </div>
+
+    <div>
+        <label><input type="checkbox" name="consumidorFinal"> Consumidor Final</label>
+    </div>
+
+</div>
+
+<!-- TIPO / STATUS -->
+<div class="grid-2">
+
+    <div>
+        <label>Tipo Cliente</label>
+        <select name="tipoCliente" required>
+            <option value="REMETENTE">Remetente</option>
+            <option value="DESTINATARIO">Destinatário</option>
+            <option value="AMBOS">Ambos</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Status</label>
+        <select name="status" required>
+            <option value="Ativo">Ativo</option>
+            <option value="Inativo">Inativo</option>
+            <option value="Bloqueado">Bloqueado</option>
+        </select>
+    </div>
+
+</div>
+
+<!-- ENDEREÇO -->
+<h3>Endereço</h3>
+
+<div class="grid-3">
+
+    <div>
+        <label>CEP</label>
+        <input type="text" id="cep" name="cep">
+    </div>
+
+    <div>
+        <label>UF</label>
+        <input type="text" id="uf" name="uf">
+    </div>
+
+    <div>
+        <label>Município</label>
+        <input type="text" id="municipio" name="municipio">
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Logradouro</label>
+        <input type="text" id="logradouro" name="logradouro">
+    </div>
+
+    <div>
+        <label>Número</label>
+        <input type="text" name="numero">
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Bairro</label>
+        <input type="text" id="bairro" name="bairro">
+    </div>
+
+    <div>
+        <label>Complemento</label>
+        <input type="text" name="complemento">
+    </div>
+
+</div>
+
+<!-- CONTATO -->
+<div class="grid-2">
+
+    <div>
+        <label>Telefone</label>
+        <input type="text" name="telefone">
+    </div>
+
+    <div>
+        <label>Email</label>
+        <input type="email" name="email">
+    </div>
+
+</div>
+
+<label>Observação</label>
+<textarea name="observacao"></textarea>
+
+<button type="submit" class="btn-salvar">
+    Salvar Cliente
+</button>
+
+</form>
+
+</div>
+</div>
+
+<script>
+
+/* =========================
+   CEP (FUNCIONANDO CORRETO)
+========================= */
+document.getElementById("cep").addEventListener("blur", function(){
+
+    let cep = this.value.replace(/\D/g,'');
+
+    if(cep.length !== 8) return;
+
+    fetch("https://viacep.com.br/ws/" + cep + "/json/")
+    .then(r => r.json())
+    .then(d => {
+
+        if(d.erro) return;
+
+        document.getElementById("logradouro").value = d.logradouro || "";
+        document.getElementById("bairro").value = d.bairro || "";
+        document.getElementById("uf").value = d.uf || "";
+        document.getElementById("municipio").value = d.localidade || "";
+
+    });
+
+});
+
+/* =========================
+   VALIDAÇÃO SIMPLES
+========================= */
+function validarForm(){
+
+    let doc = document.getElementById("documento").value;
+
+    if(doc.length < 11){
+        alert("Documento inválido");
+        return false;
+    }
+
+    return true;
+}
+
+</script>
+
+</body>
+</html>

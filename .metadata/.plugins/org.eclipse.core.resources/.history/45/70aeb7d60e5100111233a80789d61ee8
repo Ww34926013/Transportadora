@@ -1,0 +1,31 @@
+package com.transporte.bo;
+
+import java.time.LocalDate;
+import java.util.Random;
+
+import com.transporte.bean.Frete;
+
+public class FreteBo {
+
+    public void gerarNumeroFrete(Frete f) {
+
+        if (f.getNumeroFrete() == null ||
+            f.getNumeroFrete().trim().isEmpty()) {
+
+            int numero =
+                10000 + new Random().nextInt(90000);
+
+            String codigo =
+
+                "FRT-" +
+
+                LocalDate.now().getYear() +
+
+                "-" +
+
+                numero;
+
+            f.setNumeroFrete(codigo);
+        }
+    }
+}

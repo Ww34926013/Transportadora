@@ -1,0 +1,322 @@
+
+/* =========================================================
+   OcorrenciaDaoImp.java
+========================================================= */
+
+package com.transporte.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.transporte.bean.Ocorrencia;
+
+import com.transporte.util.Conexao;
+
+public class OcorrenciaDaoImp
+implements OcorrenciaDao {
+
+    /* =========================
+       SALVAR
+    ========================== */
+
+    @Override
+    public void save(Ocorrencia o) {
+
+        String sql =
+
+            "INSERT INTO ocorrencia_frete (" +
+            "frete_id, tipo_ocorrencia, data_hora, " +
+            "municipio, uf, descricao, " +
+            "nome_recebedor, documento_recebedor" +
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (
+
+            Connection conn =
+                Conexao.getConnection();
+
+            PreparedStatement stmt =
+                conn.prepareStatement(sql);
+
+        ) {
+
+            stmt.setInt(
+                1,
+                o.getFreteId()
+            );
+
+            stmt.setString(
+                2,
+                o.getTipoOcorrencia()
+            );
+
+            stmt.setTimestamp(
+                3,
+                java.sql.Timestamp.valueOf(
+                    o.getDataHora()
+                )
+            );
+
+            stmt.setString(
+                4,
+                o.getMunicipio()
+            );
+
+            stmt.setString(
+                5,
+                o.getUf()
+            );
+
+            stmt.setString(
+                6,
+                o.getDescricao()
+            );
+
+            stmt.setString(
+                7,
+                o.getNomeRecebedor()
+            );
+
+            stmt.setString(
+                8,
+                o.getDocumentoRecebedor()
+            );
+
+            stmt.executeUpdate();
+
+        } catch (Exception e) {
+
+            throw new RuntimeException(
+                "Erro ao salvar ocorrência",
+                e
+            );
+        }
+    }
+
+    /* =========================
+       LISTAR POR FRETE
+    ========================== */
+
+    @Override
+    public List<Ocorrencia> findByFrete(
+            int freteId) {
+
+        List<Ocorrencia> lista =
+            new ArrayList<>();
+
+        String sql =
+
+            "SELECT * FROM ocorrencia_frete " +
+            "WHERE frete_id = ? " +
+            "ORDER BY data_hora ASC";
+
+        try (
+
+            Connection conn =
+                Conexao.getConnection();
+
+            PreparedStatement stmt =
+                conn.prepareStatement(sql);
+
+        ) {
+
+            stmt.setInt(1, freteId);
+
+            ResultSet rs =
+                stmt.executeQuery();
+
+            while (rs.next()) {
+
+                Ocorrencia o =
+                    new Ocorrencia();
+
+                o.setId(
+                    rs.getInt("id")
+                );
+
+                o.setFreteId(
+                    rs.getInt("frete_id")
+                );
+
+                o.setTipoOcorrencia(
+                    rs.getString(
+                        "tipo_ocorrencia"
+                    )
+                );
+
+                o.setDataHora(
+                    rs.getTimestamp(
+                        "data_hora"
+                    ).toLocalDateTime()
+                );
+
+                o.setMunicipio(
+                    rs.getString(
+                        "municipio"
+                    )
+                );
+
+                o.setUf(
+                    rs.getString("uf")
+                );
+
+                o.setDescricao(
+                    rs.getString(
+                        "descricao"
+                    )
+                );
+
+                o.setNomeRecebedor(
+                    rs.getString(
+                        "nome_recebedor"
+                    )
+                );
+
+                o.setDocumentoRecebedor(
+                    rs.getString(
+                        "documento_recebedor"
+                    )
+                );
+
+                lista.add(o);
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return lista;
+    }
+
+    /* =========================
+       BUSCAR POR ID
+    ========================== */
+
+    @Override
+    public Ocorrencia findById(int id) {
+
+        String sql =
+
+            "SELECT * FROM ocorrencia_frete " +
+            "WHERE id = ?";
+
+        try (
+
+            Connection conn =
+                Conexao.getConnection();
+
+            PreparedStatement stmt =
+                conn.prepareStatement(sql);
+
+        ) {
+
+            stmt.setInt(1, id);
+
+            ResultSet rs =
+                stmt.executeQuery();
+
+            if (rs.next()) {
+
+                Ocorrencia o =
+                    new Ocorrencia();
+
+                o.setId(
+                    rs.getInt("id")
+                );
+
+                o.setFreteId(
+                    rs.getInt("frete_id")
+                );
+
+                o.setTipoOcorrencia(
+                    rs.getString(
+                        "tipo_ocorrencia"
+                    )
+                );
+
+                o.setDataHora(
+                    rs.getTimestamp(
+                        "data_hora"
+                    ).toLocalDateTime()
+                );
+
+                o.setMunicipio(
+                    rs.getString(
+                        "municipio"
+                    )
+                );
+
+                o.setUf(
+                    rs.getString("uf")
+                );
+
+                o.setDescricao(
+                    rs.getString(
+                        "descricao"
+                    )
+                );
+
+                o.setNomeRecebedor(
+                    rs.getString(
+                        "nome_recebedor"
+                    )
+                );
+
+                o.setDocumentoRecebedor(
+                    rs.getString(
+                        "documento_recebedor"
+                    )
+                );
+
+                return o;
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return null;
+    }
+
+    /* =========================
+       EXCLUIR
+    ========================== */
+
+    @Override
+    public void delete(int id) {
+
+        String sql =
+
+            "DELETE FROM ocorrencia_frete " +
+            "WHERE id = ?";
+
+        try (
+
+            Connection conn =
+                Conexao.getConnection();
+
+            PreparedStatement stmt =
+                conn.prepareStatement(sql);
+
+        ) {
+
+            stmt.setInt(1, id);
+
+            stmt.executeUpdate();
+
+        } catch (Exception e) {
+
+            throw new RuntimeException(
+                "Erro ao excluir ocorrência",
+                e
+            );
+        }
+    }
+}
+

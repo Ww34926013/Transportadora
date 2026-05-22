@@ -1,0 +1,99 @@
+package com.transporte.bo;
+
+import com.transporte.bean.Ocorrencia;
+
+public class OcorrenciaBo {
+
+    public void validar(Ocorrencia o) {
+
+        if (o == null) {
+
+            throw new RuntimeException(
+                "Ocorrência inválida."
+            );
+        }
+
+        /*
+         * TIPO
+         */
+        if (o.getTipoOcorrencia() == null ||
+            o.getTipoOcorrencia().trim().isEmpty()) {
+
+            throw new RuntimeException(
+                "Informe o tipo da ocorrência."
+            );
+        }
+
+        /*
+         * DATA/HORA
+         */
+        if (o.getDataHora() == null) {
+
+            throw new RuntimeException(
+                "Informe a data e hora da ocorrência."
+            );
+        }
+
+        /*
+         * MUNICIPIO
+         */
+        if (o.getMunicipio() == null ||
+            o.getMunicipio().trim().isEmpty()) {
+
+            throw new RuntimeException(
+                "Informe o município."
+            );
+        }
+
+        /*
+         * UF
+         */
+        if (o.getUf() == null ||
+            o.getUf().trim().isEmpty()) {
+
+            throw new RuntimeException(
+                "Informe a UF."
+            );
+        }
+
+        /*
+         * DESCRIÇÃO OBRIGATÓRIA
+         */
+        if (
+            o.getTipoOcorrencia().equals("Avaria") ||
+            o.getTipoOcorrencia().equals("Extravio") ||
+            o.getTipoOcorrencia().equals("Outros")
+        ) {
+
+            if (o.getDescricao() == null ||
+                o.getDescricao().trim().isEmpty()) {
+
+                throw new RuntimeException(
+                    "Descrição obrigatória para este tipo de ocorrência."
+                );
+            }
+        }
+
+        /*
+         * ENTREGA REALIZADA
+         */
+        if (o.getTipoOcorrencia().equals("Entrega Realizada")) {
+
+            if (o.getNomeRecebedor() == null ||
+                o.getNomeRecebedor().trim().isEmpty()) {
+
+                throw new RuntimeException(
+                    "Informe o nome do recebedor."
+                );
+            }
+
+            if (o.getDocumentoRecebedor() == null ||
+                o.getDocumentoRecebedor().trim().isEmpty()) {
+
+                throw new RuntimeException(
+                    "Informe o documento do recebedor."
+                );
+            }
+        }
+    }
+}

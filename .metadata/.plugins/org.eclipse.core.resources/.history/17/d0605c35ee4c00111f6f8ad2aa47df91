@@ -1,0 +1,220 @@
+package com.transporte.gerente;
+
+import com.transporte.bean.Cliente;
+import com.transporte.bean.Usuario;
+import com.transporte.dao.ClienteDao;
+import com.transporte.dao.ClienteDaoImp;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.List;
+
+@WebServlet("/ClienteServlet")
+public class ClienteServlet extends HttpServlet {
+
+    private ClienteDao dao;
+
+    @Override
+    public void init() {
+        dao = new ClienteDaoImp();
+    }
+
+    /* =========================
+       LISTAR
+    ========================== */
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        String action = req.getParameter("action");
+
+        if (action == null) action = "listar";
+
+        if (action.equals("novo")) {
+
+            req.getRequestDispatcher("cadastroCliente.jsp").forward(req, resp);
+
+        } else if (action.equals("editar")) {
+
+            int id = Integer.parseInt(req.getParameter("id"));
+            Cliente cliente = dao.findById(id);
+
+            req.setAttribute("cliente", cliente);
+            req.getRequestDispatcher("editarCliente.jsp").forward(req, resp);
+
+        } else {
+
+            List<Cliente> lista = dao.findAll();
+            req.setAttribute("listaClientes", lista);
+            req.getRequestDispatcher("listaCliente.jsp").forward(req, resp);
+        }
+    }
+
+    /* =========================
+       POST
+    ========================== */
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        req.setCharacterEncoding("UTF-8");
+
+        String action = req.getParameter("action");
+
+        if (action.equals("salvar")) {
+            salvar(req, resp);
+        } else if (action.equals("atualizar")) {
+            atualizar(req, resp);
+        }
+    }
+
+    /* =========================
+       SALVAR
+    ========================== */
+    private void salvar(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        try {
+
+            Cliente c = new Cliente();
+
+            c.setRazaoSocial(req.getParameter("razaoSocial"));
+            c.setNomeFantasia(req.getParameter("nomeFantasia"));
+            c.setTipoPessoa(req.getParameter("tipoPessoa"));
+
+            /* DOCUMENTO (CPF/CNPJ) */
+            String doc = req.getParameter("documento");
+            if (doc != null) {
+                doc = doc.replaceAll("\\D", "");
+            }
+
+            /* DUPLICIDADE */
+            if (dao.existeDocumento(doc)) {
+                req.setAttribute("erro", "CPF/CNPJ já cadastrado!");
+                req.getRequestDispatcher("cadastroCliente.jsp").forward(req, resp);
+                return;
+            }
+
+            c.setDocumento(doc);
+
+            /* DATA */
+            String data = req.getParameter("dataNascimentoFundacao");
+            if (data != null && !data.isEmpty()) {
+                c.setDataNascimentoFundacao(LocalDate.parse(data));
+            }
+
+            /* FLAGS CHECKBOX (CORRETO) */
+            c.setIssRetidoFonte(req.getParameter("issRetidoFonte") != null);
+            c.setConsumidorFinal(req.getParameter("consumidorFinal") != null);
+            c.setProdutorRural(req.getParameter("produtorRural") != null);
+
+            c.setTipoCliente(req.getParameter("tipoCliente"));
+            c.setStatus(req.getParameter("status"));
+
+            /* CEP (CORREÇÃO CRÍTICA) */
+            String cep = req.getParameter("cep");
+            if (cep != null) {
+                cep = cep.replaceAll("\\D", "");
+                if (cep.length() > 8) cep = cep.substring(0, 8);
+            }
+            c.setCep(cep);
+
+            c.setUf(req.getParameter("uf"));
+            c.setMunicipio(req.getParameter("municipio"));
+            c.setLogradouro(req.getParameter("logradouro"));
+            c.setNumero(req.getParameter("numero"));
+            c.setBairro(req.getParameter("bairro"));
+            c.setComplemento(req.getParameter("complemento"));
+
+            c.setTelefone(req.getParameter("telefone"));
+            c.setEmail(req.getParameter("email"));
+            c.setObservacao(req.getParameter("observacao"));
+
+            Usuario user = (Usuario) req.getSession().getAttribute("usuarioLogado");
+            c.setUsuarioId(user.getId());
+
+            dao.save(c);
+
+            resp.sendRedirect("ClienteServlet?action=listar");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            req.setAttribute("erro", "Erro ao salvar cliente");
+            req.getRequestDispatcher("cadastroCliente.jsp").forward(req, resp);
+        }
+    }
+
+    /* =========================
+       ATUALIZAR
+    ========================== */
+    private void atualizar(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        try {
+
+            int id = Integer.parseInt(req.getParameter("id"));
+            Cliente c = dao.findById(id);
+
+            String doc = req.getParameter("documento").replaceAll("\\D", "");
+
+            /* DUPLICIDADE IGNORANDO O PRÓPRIO ID */
+            if (dao.existeDocumentoOutro(doc, id)) {
+                req.setAttribute("erro", "CPF/CNPJ já existe em outro cliente!");
+                req.setAttribute("cliente", c);
+                req.getRequestDispatcher("editarCliente.jsp").forward(req, resp);
+                return;
+            }
+
+            c.setRazaoSocial(req.getParameter("razaoSocial"));
+            c.setNomeFantasia(req.getParameter("nomeFantasia"));
+            c.setTipoPessoa(req.getParameter("tipoPessoa"));
+            c.setDocumento(doc);
+
+            String data = req.getParameter("dataNascimentoFundacao");
+            if (data != null && !data.isEmpty()) {
+                c.setDataNascimentoFundacao(LocalDate.parse(data));
+            } else {
+                c.setDataNascimentoFundacao(null);
+            }
+
+            /* CHECKBOX (CORRETO) */
+            c.setIssRetidoFonte(req.getParameter("issRetidoFonte") != null);
+            c.setConsumidorFinal(req.getParameter("consumidorFinal") != null);
+            c.setProdutorRural(req.getParameter("produtorRural") != null);
+
+            c.setTipoCliente(req.getParameter("tipoCliente"));
+            c.setStatus(req.getParameter("status"));
+
+            String cep = req.getParameter("cep");
+            if (cep != null) {
+                cep = cep.replaceAll("\\D", "");
+                if (cep.length() > 8) cep = cep.substring(0, 8);
+            }
+            c.setCep(cep);
+
+            c.setUf(req.getParameter("uf"));
+            c.setMunicipio(req.getParameter("municipio"));
+            c.setLogradouro(req.getParameter("logradouro"));
+            c.setNumero(req.getParameter("numero"));
+            c.setBairro(req.getParameter("bairro"));
+            c.setComplemento(req.getParameter("complemento"));
+
+            c.setTelefone(req.getParameter("telefone"));
+            c.setEmail(req.getParameter("email"));
+            c.setObservacao(req.getParameter("observacao"));
+
+            dao.update(c);
+
+            resp.sendRedirect("ClienteServlet?action=listar");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            req.setAttribute("erro", "Erro ao atualizar cliente");
+            req.getRequestDispatcher("editarCliente.jsp").forward(req, resp);
+        }
+    }
+}

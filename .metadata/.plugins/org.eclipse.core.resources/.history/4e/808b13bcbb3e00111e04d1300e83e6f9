@@ -1,0 +1,30 @@
+package com.transporte.dao;
+
+import java.net.ConnectException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class UsuarioDao {
+	public static Connection getConnection() {
+		
+		Connection con = null;
+
+        try {
+            String url = "jdbc:postgresql://postgres-dev.saas.gwsistemas.com.br:5432/postgres";
+            String usuario = "dbmasteruser";
+            String senha = "b12alpha1";
+
+            con = DriverManager.getConnection(url, usuario, senha);
+
+            System.out.println("Conectado com sucesso!");
+
+        } catch (SQLException e) {
+            System.out.println("Erro ao conectar");
+            e.printStackTrace();
+        }
+
+        return con;
+	}
+
+}

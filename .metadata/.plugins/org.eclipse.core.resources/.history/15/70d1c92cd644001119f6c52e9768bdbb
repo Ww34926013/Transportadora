@@ -1,0 +1,301 @@
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cadastrar Cliente</title>
+
+<style>
+:root {
+    --bg:#0a0a0f;
+    --panel:#121218;
+    --text:#e6e6e6;
+    --border:#1c1c24;
+    --primary:#3b82f6;
+    --error:#ef4444;
+}
+
+body {
+    background:var(--bg);
+    font-family:Arial;
+    color:var(--text);
+    margin:0;
+}
+
+.container {
+    width:600px;
+    margin:40px auto;
+}
+
+.card {
+    background:var(--panel);
+    padding:25px;
+    border-radius:12px;
+    border:1px solid var(--border);
+}
+
+/* TABS */
+.tabs {
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.tab {
+    flex:1;
+    padding:10px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    cursor:pointer;
+}
+
+.tab.active {
+    background:var(--primary);
+    color:white;
+}
+
+/* CONTEÚDO */
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* INPUTS */
+input, select {
+    width:100%;
+    padding:10px;
+    margin:6px 0 4px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#0f0f14;
+    color:var(--text);
+}
+
+input:focus, select:focus {
+    border-color:var(--primary);
+    outline:none;
+}
+
+.error {
+    font-size:12px;
+    color:var(--error);
+    height:14px;
+}
+
+/* GRID */
+.grid-2 {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.grid-3 {
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr;
+    gap:10px;
+}
+
+/* BOTÃO */
+button {
+    width:100%;
+    padding:10px;
+    background:var(--primary);
+    border:none;
+    color:white;
+    border-radius:8px;
+    margin-top:15px;
+}
+
+button:hover { opacity:0.9; cursor:pointer; }
+
+.btn-voltar {
+    display:inline-block;
+    margin-bottom:10px;
+    color:var(--primary);
+    text-decoration:none;
+}
+
+/* MOBILE */
+@media (max-width:600px){
+    .grid-2, .grid-3 {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<a href="ClienteServlet?action=listar" class="btn-voltar">⬅ Voltar</a>
+
+<h2>Cadastrar Cliente</h2>
+
+<c:if test="${not empty erro}">
+    <div class="error">${erro}</div>
+</c:if>
+
+<!-- TABS -->
+<div class="tabs">
+    <button class="tab active" onclick="trocarAba(event,'empresa')">Empresa</button>
+    <button class="tab" onclick="trocarAba(event,'endereco')">Endereço</button>
+    <button class="tab" onclick="trocarAba(event,'contato')">Contato</button>
+</div>
+
+<form action="ClienteServlet" method="post" onsubmit="validarForm(event)">
+<input type="hidden" name="action" value="salvar">
+
+<!-- EMPRESA -->
+<div id="empresa" class="tab-content active">
+    <label>Razão Social</label>
+    <input type="text" name="razao">
+    <div class="error"></div>
+
+    <label>Nome Fantasia</label>
+    <input type="text" name="fantasia">
+
+    <label>CNPJ</label>
+    <input type="text" name="cnpj">
+    <div class="error"></div>
+
+    <label>Tipo</label>
+    <select name="tipo">
+        <option>Remetente</option>
+        <option>Destinatário</option>
+        <option>Ambos</option>
+    </select>
+</div>
+
+<!-- ENDEREÇO -->
+<div id="endereco" class="tab-content">
+
+    <label>CEP</label>
+    <input type="text" id="cep" name="cep">
+    <div class="error"></div>
+
+    <div class="grid-3">
+        <div>
+            <label>Logradouro</label>
+            <input type="text" id="logradouro" name="logradouro">
+        </div>
+
+        <div>
+            <label>Número</label>
+            <input type="text" name="numero">
+        </div>
+
+        <div>
+            <label>UF</label>
+            <select id="uf" name="uf">
+                <option value="">Selecione</option>
+                <option>PE</option><option>SP</option><option>RJ</option>
+                <option>BA</option><option>CE</option><option>MG</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div>
+            <label>Bairro</label>
+            <input type="text" id="bairro" name="bairro">
+        </div>
+
+        <div>
+            <label>Município</label>
+            <input type="text" id="municipio" name="municipio">
+        </div>
+    </div>
+
+    <label>Complemento</label>
+    <input type="text" name="complemento">
+
+</div>
+
+<!-- CONTATO -->
+<div id="contato" class="tab-content">
+
+    <label>Telefone</label>
+    <input type="text" name="telefone">
+
+    <label>Email</label>
+    <input type="email" name="email">
+    <div class="error"></div>
+
+    <label>Status</label>
+    <select name="status">
+        <option>Ativo</option>
+        <option>Inativo</option>
+    </select>
+
+</div>
+
+<button type="submit">Salvar</button>
+
+</form>
+
+</div>
+</div>
+
+<script>
+// TROCAR ABA
+function trocarAba(e,id){
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c=>c.classList.remove("active"));
+    e.target.classList.add("active");
+    document.getElementById(id).classList.add("active");
+}
+
+// VALIDAÇÃO
+function validarForm(e){
+    let valid=true;
+    document.querySelectorAll(".error").forEach(el=>el.textContent="");
+
+    const cnpj=document.querySelector("[name=cnpj]");
+    const razao=document.querySelector("[name=razao]");
+    const email=document.querySelector("[name=email]");
+    const cep=document.querySelector("[name=cep]");
+
+    function erro(input,msg){
+        input.nextElementSibling.textContent=msg;
+        valid=false;
+    }
+
+    if(razao.value.length<3) erro(razao,"Inválido");
+    if(cnpj.value.replace(/\D/g,"").length!==14) erro(cnpj,"CNPJ inválido");
+    if(!email.value.includes("@")) erro(email,"Email inválido");
+    if(cep.value.replace(/\D/g,"").length!==8) erro(cep,"CEP inválido");
+
+    if(!valid) e.preventDefault();
+}
+
+// CEP API
+document.getElementById("cep").addEventListener("input",function(){
+    this.value=this.value.replace(/\D/g,"").replace(/^(\d{5})(\d)/,"$1-$2").slice(0,9);
+});
+
+document.getElementById("cep").addEventListener("blur",function(){
+    let cep=this.value.replace(/\D/g,"");
+    if(cep.length!==8) return;
+
+    fetch("https://viacep.com.br/ws/"+cep+"/json/")
+    .then(r=>r.json())
+    .then(d=>{
+        if(d.erro){
+            this.nextElementSibling.textContent="CEP não encontrado";
+            return;
+        }
+        document.getElementById("logradouro").value=d.logradouro||"";
+        document.getElementById("bairro").value=d.bairro||"";
+        document.getElementById("municipio").value=d.localidade||"";
+        document.getElementById("uf").value=d.uf||"";
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+ackage com.transporte.gerente;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+import com.transporte.dao.UsuarioDao;
+import com.transporte.dao.UsuarioDaoImp;
+
+@WebServlet("/ExcluirUsuarioServlet")
+public class ExcluirUsuarioServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/plain;charset=UTF-8");
+
+        try {
+            String idParam = request.getParameter("id");
+
+            if (idParam == null || idParam.isEmpty()) {
+                response.getWriter().write("ERRO: ID inválido");
+                return;
+            }
+
+            int id = Integer.parseInt(idParam);
+
+            UsuarioDao dao = new UsuarioDaoImp();
+            dao.delete(id);
+
+            response.getWriter().write("OK");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            response.getWriter().write("ERRO: " + e.getMessage());
+        }
+    }
+}

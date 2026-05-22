@@ -1,0 +1,235 @@
+/* =========================
+   VARIÁVEIS (DARK DEFAULT)
+========================= */
+:root {
+    /* 🖤 Fundo preto suave (não é preto puro) */
+    --bg: #0a0a0f;
+
+    /* 🧱 Painéis (sidebar, cards, topbar) */
+    --panel: #121218;
+
+    /* ⚪ Texto principal (leve off-white) */
+    --text: #e6e6e6;
+
+    /* 🩶 Texto secundário */
+    --muted: #a1a1aa;
+
+    /* 🧱 Bordas sutis */
+    --border: #1c1c24;
+
+    /* 🔵 Azul discreto (profissional) */
+    --primary: #3b82f6;
+
+    /* ✨ Hover suave */
+    --hover: rgba(59, 130, 246, 0.12);
+}
+body {
+    background: var(--bg);
+    color: var(--text);
+    transition: all 0.3s ease;
+}
+
+/* LIGHT THEME */
+[data-theme="light"] {
+    --bg: #f4f6fb;
+    --panel: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --primary: #0ea5e9;
+}
+
+/* =========================
+   BASE
+========================= */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: 0.3s ease;
+}
+
+/* =========================
+   LAYOUT
+========================= */
+.layout {
+    display: flex;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+
+    padding: 20px;
+    transition: 0.3s ease;
+}
+
+.sidebar.collapsed {
+    width: 72px;
+}
+
+/* toggle */
+.toggle {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    margin-bottom: 10px;
+}
+
+/* logo */
+.logo {
+    text-align: center;
+    margin-bottom: 30px;
+    color: var(--primary);
+    font-weight: bold;
+}
+
+/* menu */
+.menu {
+    list-style: none;
+    padding: 0;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px;
+    border-radius: 10px;
+
+    text-decoration: none;
+    color: var(--muted);
+
+    transition: 0.2s;
+}
+
+.menu a:hover {
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--primary);
+}
+
+/* esconder texto no collapse */
+.sidebar.collapsed .menu a span,
+.sidebar.collapsed .logo {
+    display: none;
+}
+
+/* centraliza ícones */
+.sidebar.collapsed .menu a {
+    justify-content: center;
+}
+
+/* =========================
+   CONTENT
+========================= */
+.content {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+
+    padding: 20px;
+    min-height: 100vh;
+
+    transition: 0.3s ease;
+}
+
+.sidebar.collapsed ~ .content {
+    margin-left: 72px;
+    width: calc(100% - 72px);
+}
+
+/* =========================
+   TOPBAR
+========================= */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+/* user */
+.user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+}
+
+/* avatar */
+.avatar {
+    border-radius: 50%;
+}
+
+/* theme button */
+.theme-toggle {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* =========================
+   CARD
+========================= */
+.dashboard {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+
+    padding: 40px;
+    border-radius: 16px;
+
+    text-align: center;
+    width: 500px;
+}
+.welcome-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* LOGO CENTRAL */
+.logo-center {
+    width: clamp(250px, 28vw, 500px);
+    height: auto;
+
+    object-fit: contain;
+
+    border-radius: 12px;
+
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+
+    transition: transform 0.3s ease;
+}
+
+.logo-center:hover {
+    transform: scale(1.05);
+}

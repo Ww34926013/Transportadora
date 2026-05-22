@@ -1,0 +1,324 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<title>Novo Cliente</title>
+
+<style>
+
+:root {
+    --bg:#0a0a0f;
+    --panel:#121218;
+    --text:#e6e6e6;
+    --border:#1c1c24;
+    --primary:#3b82f6;
+    --error:#ef4444;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', sans-serif;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1000px;
+}
+
+.card {
+    background: var(--panel);
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+h2 {
+    margin-top: 0;
+}
+
+label {
+    font-size: 12px;
+    color: #aaa;
+    display: block;
+    margin-bottom: 6px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #16161d;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.grid-2 {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.btn {
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+}
+
+.voltar {
+    color: var(--primary);
+    display:inline-block;
+    margin-bottom: 15px;
+    text-decoration:none;
+}
+
+/* ABAS */
+.tabs {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    background: #111;
+}
+
+.tab.active {
+    background: var(--primary);
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<a class="voltar" href="ClienteServlet?action=listar">⬅ Voltar</a>
+
+<h2>Novo Cliente</h2>
+
+<c:if test="${not empty erro}">
+    <div style="color:red">${erro}</div>
+</c:if>
+
+<form action="ClienteServlet" method="post" onsubmit="return validar()">
+
+<input type="hidden" name="action" value="salvar">
+
+<!-- ================= DADOS ================= -->
+<div class="section active" id="tab1">
+
+    <div class="grid-2">
+
+        <div>
+            <label>Razão Social</label>
+            <input name="razaoSocial" required>
+        </div>
+
+        <div>
+            <label>Nome Fantasia</label>
+            <input name="nomeFantasia">
+        </div>
+
+    </div>
+
+    <div class="grid-2">
+
+        <div>
+            <label>Tipo Pessoa</label>
+            <select name="tipoPessoa">
+                <option>PF</option>
+                <option>PJ</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Tipo Cliente</label>
+            <select name="tipoCliente">
+                <option>REMETENTE</option>
+                <option>DESTINATARIO</option>
+                <option>AMBOS</option>
+            </select>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= DOCUMENTO ================= -->
+<div class="section" id="tab2">
+
+    <label>CPF / CNPJ</label>
+    <input name="documento" id="documento" oninput="mascaraDoc()">
+
+    <label>Data Nascimento/Fundação</label>
+    <input type="date" name="dataNascimentoFundacao">
+
+</div>
+
+<!-- ================= ENDEREÇO ================= -->
+<div class="section" id="tab3">
+
+    <label>CEP</label>
+    <input id="cep" name="cep" onblur="buscarCep()">
+
+    <div class="grid-2">
+
+        <div>
+            <label>UF</label>
+            <input id="uf" name="uf">
+        </div>
+
+        <div>
+            <label>Cidade</label>
+            <input id="cidade" name="municipio">
+        </div>
+
+    </div>
+
+    <label>Logradouro</label>
+    <input id="logradouro" name="logradouro">
+
+</div>
+
+<!-- ================= CONTATO ================= -->
+<div class="section" id="tab4">
+
+    <label>Telefone</label>
+    <input id="telefone" name="telefone" oninput="mascaraTel()">
+
+    <label>Email</label>
+    <input name="email">
+
+</div>
+
+<!-- ================= BOTÃO ================= -->
+<button class="btn btn-primary">Salvar Cliente</button>
+
+</form>
+
+<!-- ABAS INFERIORES -->
+<div class="tabs">
+
+    <div class="tab active" onclick="openTab(1)">Dados</div>
+    <div class="tab" onclick="openTab(2)">Documento</div>
+    <div class="tab" onclick="openTab(3)">Endereço</div>
+    <div class="tab" onclick="openTab(4)">Contato</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ABAS */
+function openTab(n){
+
+    document.querySelectorAll(".section")
+    .forEach(s => s.classList.remove("active"));
+
+    document.querySelectorAll(".tab")
+    .forEach(t => t.classList.remove("active"));
+
+    document.getElementById("tab"+n).classList.add("active");
+
+    document.querySelectorAll(".tab")[n-1]
+    .classList.add("active");
+}
+
+/* CEP */
+function buscarCep(){
+
+    let cep = document.getElementById("cep").value.replace(/\D/g,'');
+
+    if(cep.length !== 8) return;
+
+    fetch(`https://viacep.com.br/ws/${cep}/json/`)
+    .then(r => r.json())
+    .then(d => {
+
+        if(d.erro) return;
+
+        document.getElementById("logradouro").value = d.logradouro || "";
+        document.getElementById("uf").value = d.uf || "";
+        document.getElementById("cidade").value = d.localidade || "";
+
+    });
+
+}
+
+/* CPF/CNPJ máscara simples */
+function mascaraDoc(){
+
+    let v = document.getElementById("documento");
+
+    v.value = v.value.replace(/\D/g,'')
+        .replace(/(\d{3})(\d)/,'$1.$2')
+        .replace(/(\d{3})(\d)/,'$1.$2')
+        .replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+
+}
+
+/* TELEFONE */
+function mascaraTel(){
+
+    let v = document.getElementById("telefone");
+
+    v.value = v.value
+        .replace(/\D/g,'')
+        .replace(/(\d{2})(\d)/,"($1)$2")
+        .replace(/(\d{5})(\d)/,"$1-$2");
+
+}
+
+/* VALIDAÇÃO */
+function validar(){
+
+    let doc = document.getElementById("documento").value.replace(/\D/g,'');
+
+    if(doc.length < 11){
+        alert("Documento inválido");
+        return false;
+    }
+
+    return true;
+}
+
+</script>
+
+</body>
+</html>

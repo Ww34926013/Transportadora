@@ -1,0 +1,23 @@
+
+/* =========================================================
+   OcorrenciaDao.java
+========================================================= */
+
+package com.transporte.dao;
+
+import java.util.List;
+
+import com.transporte.bean.Ocorrencia;
+
+public interface OcorrenciaDao {
+
+    void save(Ocorrencia o);
+
+    List<Ocorrencia> findByFrete(int freteId);
+
+    Ocorrencia findById(int id);
+
+    void delete(int id);
+}
+
+

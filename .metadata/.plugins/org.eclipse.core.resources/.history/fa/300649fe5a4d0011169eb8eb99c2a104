@@ -1,0 +1,45 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+
+<div class="sidebar" id="sidebar">
+
+    <button class="toggle" onclick="toggleMenu()">☰</button>
+
+    <div class="logo">
+        🚚 ERP Transporte
+    </div>
+
+    <ul class="menu">
+
+        <li>
+            <a href="<%= request.getContextPath() %>/index.jsp" onclick="showLoading()">
+                🏠 <span>Dashboard</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="<%= request.getContextPath() %>/ListaUsuarioServlet" onclick="showLoading()">
+                👤 <span>Usuários</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="<%= request.getContextPath() %>/ListaClienteServlet" onclick="showLoading()">
+                🏢 <span>Clientes</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="<%= request.getContextPath() %>/ListaMotoristaServlet" onclick="showLoading()">
+                🚚 <span>Motoristas</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="<%= request.getContextPath() %>/ListaVeiculoServlet" onclick="showLoading()">
+                🚗 <span>Veículos</span>
+            </a>
+        </li>
+
+    </ul>
+
+</div>

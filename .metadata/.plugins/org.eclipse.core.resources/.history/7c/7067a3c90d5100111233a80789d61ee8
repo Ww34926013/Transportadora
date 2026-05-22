@@ -1,0 +1,650 @@
+package com.transporte.gerente;
+
+import com.transporte.bean.Frete;
+import com.transporte.bean.Usuario;
+
+import com.transporte.dao.ClienteDao;
+import com.transporte.dao.ClienteDaoImp;
+
+import com.transporte.dao.FreteDao;
+import com.transporte.dao.freteDaoImp;
+
+import com.transporte.dao.MotoristaDao;
+import com.transporte.dao.MotoristaDaoImp;
+
+import com.transporte.dao.VeiculoDao;
+import com.transporte.dao.VeiculoDaoImp;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+import java.io.IOException;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@WebServlet("/FreteServlet")
+public class FreteServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
+
+    private FreteDao dao;
+
+    @Override
+    public void init() {
+
+        dao = new freteDaoImp();
+    }
+
+    /* =========================
+       GET
+    ========================== */
+
+    @Override
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws ServletException, IOException {
+
+        HttpSession session =
+            request.getSession(false);
+
+        if (session == null ||
+            session.getAttribute("usuarioLogado") == null) {
+
+            response.sendRedirect("login.jsp");
+            return;
+        }
+
+        String action =
+            request.getParameter("action");
+
+        if (action == null) {
+            action = "listar";
+        }
+
+        switch (action) {
+
+            case "novo":
+                novo(request, response);
+                break;
+
+            case "editar":
+                editar(request, response);
+                break;
+
+            default:
+                listar(request, response);
+        }
+    }
+
+    /* =========================
+       POST
+    ========================== */
+
+    @Override
+    protected void doPost(HttpServletRequest request,
+                          HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
+
+        HttpSession session =
+            request.getSession(false);
+
+        if (session == null ||
+            session.getAttribute("usuarioLogado") == null) {
+
+            response.sendRedirect("login.jsp");
+            return;
+        }
+
+        String action =
+            request.getParameter("action");
+
+        if ("salvar".equals(action)) {
+
+            salvar(request, response);
+
+        } else if ("atualizar".equals(action)) {
+
+            atualizar(request, response);
+
+        } else if ("excluir".equals(action)) {
+
+            excluir(request, response);
+
+        } else {
+
+            response.sendRedirect(
+                "FreteServlet?action=listar"
+            );
+        }
+    }
+
+    /* =========================
+       NOVO
+    ========================== */
+
+    private void novo(HttpServletRequest request,
+                      HttpServletResponse response)
+            throws ServletException, IOException {
+
+        carregarCombos(request);
+
+        request.getRequestDispatcher(
+            "cadastroFrete.jsp"
+        ).forward(request, response);
+    }
+
+    /* =========================
+       LISTAR
+    ========================== */
+
+    private void listar(HttpServletRequest request,
+                        HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setAttribute(
+            "listaFretes",
+            dao.findAll()
+        );
+
+        request.getRequestDispatcher(
+            "listaFrete.jsp"
+        ).forward(request, response);
+    }
+
+    /* =========================
+       SALVAR
+    ========================== */
+
+    private void salvar(HttpServletRequest request,
+                        HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+
+            Frete f = montarFrete(request);
+
+            /* DATA EMISSÃO */
+
+            f.setDataEmissao(
+                LocalDateTime.now()
+            );
+
+            /* NÚMERO FRETE */
+
+            f.setNumeroFrete(
+                "FRT-" + System.currentTimeMillis()
+            );
+
+            /* VALIDAR */
+
+            validarDatas(f);
+
+            /* CALCULAR */
+
+            calcularFinanceiro(f);
+
+            /* STATUS */
+
+            definirStatusAutomatico(f);
+
+            dao.save(f);
+
+            response.sendRedirect(
+                "FreteServlet?action=listar&sucesso=1"
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            request.setAttribute(
+                "erro",
+                e.getMessage()
+            );
+
+            carregarCombos(request);
+
+            request.getRequestDispatcher(
+                "cadastroFrete.jsp"
+            ).forward(request, response);
+        }
+    }
+
+    /* =========================
+       ATUALIZAR
+    ========================== */
+
+    private void atualizar(HttpServletRequest request,
+                           HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+
+            Frete f = montarFrete(request);
+
+            f.setId(
+                Integer.parseInt(
+                    request.getParameter("id")
+                )
+            );
+
+            Frete original =
+                dao.findById(f.getId());
+
+            f.setNumeroFrete(
+                original.getNumeroFrete()
+            );
+
+            f.setDataEmissao(
+                original.getDataEmissao()
+            );
+
+            validarDatas(f);
+
+            calcularFinanceiro(f);
+
+            definirStatusAutomatico(f);
+
+            dao.update(f);
+
+            response.sendRedirect(
+                "FreteServlet?action=listar&editado=1"
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            request.setAttribute(
+                "erro",
+                e.getMessage()
+            );
+
+            editar(request, response);
+        }
+    }
+
+    /* =========================
+       MONTAR FRETE
+    ========================== */
+
+    private Frete montarFrete(
+            HttpServletRequest request) {
+
+        Frete f = new Frete();
+
+        /* IDS */
+
+        f.setRemetenteId(
+            Integer.parseInt(
+                request.getParameter("remetenteId")
+            )
+        );
+
+        f.setDestinatarioId(
+            Integer.parseInt(
+                request.getParameter("destinatarioId")
+            )
+        );
+
+        f.setMotoristaId(
+            Integer.parseInt(
+                request.getParameter("motoristaId")
+            )
+        );
+
+        f.setVeiculoId(
+            Integer.parseInt(
+                request.getParameter("veiculoId")
+            )
+        );
+
+        Usuario u =
+            (Usuario) request.getSession()
+            .getAttribute("usuarioLogado");
+
+        f.setUsuarioId(
+            u.getId()
+        );
+
+        /* ORIGEM DESTINO */
+
+        f.setOrigemMunicipio(
+            request.getParameter("origemMunicipio")
+        );
+
+        f.setOrigemUf(
+            request.getParameter("origemUf")
+        );
+
+        f.setDestinoMunicipio(
+            request.getParameter("destinoMunicipio")
+        );
+
+        f.setDestinoUf(
+            request.getParameter("destinoUf")
+        );
+
+        /* CARGA */
+
+        f.setNaturezaCarga(
+            request.getParameter("naturezaCarga")
+        );
+
+        f.setPesoBrutoKg(
+            new BigDecimal(
+                request.getParameter("pesoBrutoKg")
+            )
+        );
+
+        f.setVolumes(
+            Integer.parseInt(
+                request.getParameter("volumes")
+            )
+        );
+
+        /* FINANCEIRO */
+
+        f.setValorFreteBruto(
+            new BigDecimal(
+                request.getParameter("valorFreteBruto")
+            )
+        );
+
+        String icms =
+            request.getParameter("icmsAliquota");
+
+        if (icms != null &&
+            !icms.trim().isEmpty()) {
+
+            f.setIcmsAliquota(
+                new BigDecimal(icms)
+            );
+
+        } else {
+
+            f.setIcmsAliquota(
+                BigDecimal.ZERO
+            );
+        }
+
+        /* DATAS */
+
+        String dataPrevista =
+            request.getParameter(
+                "dataPrevistaEntrega"
+            );
+
+        if (dataPrevista != null &&
+            !dataPrevista.trim().isEmpty()) {
+
+            f.setDataPrevistaEntrega(
+                LocalDate.parse(dataPrevista)
+            );
+        }
+
+        String dataEntrega =
+            request.getParameter(
+                "dataEntregaReal"
+            );
+
+        if (dataEntrega != null &&
+            !dataEntrega.trim().isEmpty()) {
+
+            dataEntrega =
+                dataEntrega.replace("T", " ");
+
+            if (dataEntrega.length() == 16) {
+
+                dataEntrega += ":00";
+            }
+
+            f.setDataEntregaReal(
+                LocalDateTime.parse(
+                    dataEntrega.replace(" ", "T")
+                )
+            );
+        }
+
+        return f;
+    }
+
+    /* =========================
+       CALCULAR FINANCEIRO
+    ========================== */
+
+    private void calcularFinanceiro(Frete f) {
+
+        BigDecimal icmsValor =
+
+            f.getValorFreteBruto()
+
+            .multiply(
+                f.getIcmsAliquota()
+            )
+
+            .divide(
+                new BigDecimal("100"),
+                2,
+                RoundingMode.HALF_UP
+            );
+
+        f.setIcmsValor(icmsValor);
+
+        f.setValorTotal(
+
+            f.getValorFreteBruto()
+             .add(icmsValor)
+        );
+    }
+
+    /* =========================
+       VALIDAR DATAS
+    ========================== */
+
+    private void validarDatas(Frete f) {
+
+        if (f.getDataEmissao() == null) {
+
+            f.setDataEmissao(
+                LocalDateTime.now()
+            );
+        }
+
+        if (
+            f.getDataPrevistaEntrega() != null &&
+            f.getDataPrevistaEntrega().isBefore(
+                f.getDataEmissao().toLocalDate()
+            )
+        ) {
+
+            throw new RuntimeException(
+                "A previsão de entrega não pode ser menor que a data de emissão."
+            );
+        }
+
+        if (
+            f.getDataEntregaReal() != null &&
+            f.getDataEntregaReal().isBefore(
+                f.getDataEmissao()
+            )
+        ) {
+
+            throw new RuntimeException(
+                "A entrega real não pode ser menor que a data de emissão."
+            );
+        }
+    }
+
+    /* =========================
+       STATUS AUTOMÁTICO
+    ========================== */
+
+    private void definirStatusAutomatico(Frete f) {
+
+        if (f.getDataEntregaReal() != null) {
+
+            if (
+
+                f.getDataPrevistaEntrega() != null &&
+
+                f.getDataEntregaReal()
+                 .toLocalDate()
+
+                 .isAfter(
+                     f.getDataPrevistaEntrega()
+                 )
+            ) {
+
+                f.setStatus(
+                    "Entregue com Atraso"
+                );
+
+            } else {
+
+                f.setStatus(
+                    "Entregue"
+                );
+            }
+
+        } else {
+
+            if (
+
+                f.getDataPrevistaEntrega() != null &&
+
+                LocalDate.now().isAfter(
+                    f.getDataPrevistaEntrega()
+                )
+            ) {
+
+                f.setStatus(
+                    "Atrasado"
+                );
+
+            } else {
+
+                f.setStatus(
+                    "Em Trânsito"
+                );
+            }
+        }
+    }
+
+    /* =========================
+       EDITAR
+    ========================== */
+
+    private void editar(HttpServletRequest request,
+                        HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+
+            int id =
+                Integer.parseInt(
+                    request.getParameter("id")
+                );
+
+            Frete f =
+                dao.findById(id);
+
+            request.setAttribute(
+                "frete",
+                f
+            );
+
+            carregarCombos(request);
+
+            request.getRequestDispatcher(
+                "editarFrete.jsp"
+            ).forward(request, response);
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            response.sendRedirect(
+                "FreteServlet?action=listar"
+            );
+        }
+    }
+
+    /* =========================
+       EXCLUIR
+    ========================== */
+
+    private void excluir(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws IOException {
+
+        try {
+
+            int id =
+                Integer.parseInt(
+                    request.getParameter("id")
+                );
+
+            dao.delete(id);
+
+            response.setStatus(
+                HttpServletResponse.SC_OK
+            );
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            response.setStatus(
+                HttpServletResponse.SC_INTERNAL_SERVER_ERROR
+            );
+        }
+    }
+
+    /* =========================
+       CARREGAR COMBOS
+    ========================== */
+
+    private void carregarCombos(
+            HttpServletRequest request) {
+
+        ClienteDao clienteDao =
+            new ClienteDaoImp();
+
+        MotoristaDao motoristaDao =
+            new MotoristaDaoImp();
+
+        VeiculoDao veiculoDao =
+            new VeiculoDaoImp();
+
+        request.setAttribute(
+            "listaRemetentes",
+            clienteDao.findRemetentes()
+        );
+
+        request.setAttribute(
+            "listaDestinatarios",
+            clienteDao.findDestinatarios()
+        );
+
+        request.setAttribute(
+            "listaMotoristas",
+            motoristaDao.findAll()
+        );
+
+        request.setAttribute(
+            "listaVeiculos",
+            veiculoDao.findAll()
+        );
+    }
+}

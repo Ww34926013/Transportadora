@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<libraryInfos>
+    <libraryInfo home="/home/well/Área de trabalho/eclipse/plugins/org.eclipse.justj.openjdk.hotspot.jre.full.linux.x86_64_21.0.8.v20250724-1412/jre" version="21.0.8"/>
+    <libraryInfo home="/usr/lib/jvm/java-17-openjdk-amd64" version="17.0.16"/>
+    <libraryInfo home="/home/well/Área de trabalho/eclipse/plugins/org.eclipse.justj.openjdk.hotspot.jre.full.linux.x86_64_21.0.8.v20250724-1412" version="21.0.8">
+        <bootpath>
+            <entry path="null"/>
+        </bootpath>
+        <extensionDirs>
+            <entry path="null"/>
+        </extensionDirs>
+        <endorsedDirs>
+            <entry path="null"/>
+        </endorsedDirs>
+    </libraryInfo>
+    <libraryInfo home="/usr/lib/jvm/java-8-openjdk-amd64" version="1.8.0_482">
+        <bootpath>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/resources.jar"/>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/rt.jar"/>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/sunrsasign.jar"/>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/jsse.jar"/>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/jce.jar"/>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/charsets.jar"/>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/jfr.jar"/>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/classes"/>
+        </bootpath>
+        <extensionDirs>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/ext"/>
+            <entry path="/usr/java/packages/lib/ext"/>
+        </extensionDirs>
+        <endorsedDirs>
+            <entry path="/usr/lib/jvm/java-8-openjdk-amd64/jre/lib/endorsed"/>
+        </endorsedDirs>
+    </libraryInfo>
+    <libraryInfo home="/usr/lib/jvm/java-21-openjdk-amd64" version="21.0.8"/>
+    <libraryInfo home="/home/well/.sdkman/candidates/java/8.0.402-tem" version="1.8.0_402">
+        <bootpath>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/resources.jar"/>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/rt.jar"/>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/sunrsasign.jar"/>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/jsse.jar"/>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/jce.jar"/>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/charsets.jar"/>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/jfr.jar"/>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/classes"/>
+        </bootpath>
+        <extensionDirs>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/ext"/>
+            <entry path="/usr/java/packages/lib/ext"/>
+        </extensionDirs>
+        <endorsedDirs>
+            <entry path="/home/well/.sdkman/candidates/java/8.0.402-tem/jre/lib/endorsed"/>
+        </endorsedDirs>
+    </libraryInfo>
+    <libraryInfo home="/usr/lib/jvm/java-11-openjdk-amd64" version="11.0.28"/>
+</libraryInfos>

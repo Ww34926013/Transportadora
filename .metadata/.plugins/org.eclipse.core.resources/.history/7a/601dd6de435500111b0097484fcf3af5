@@ -1,0 +1,135 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%
+    String erro = (String) request.getAttribute("erro");
+    String sucesso = request.getParameter("sucesso");
+
+    String nome = request.getParameter("nome");
+    String email = request.getParameter("email");
+    String pais = request.getParameter("pais");
+%>
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cadastro de Usuário</title>
+
+<style>
+body {
+    background:#121212;
+    font-family:Arial;
+    color:#fff;
+}
+
+.container {
+    width:400px;
+    margin:60px auto;
+}
+
+.card {
+    background:#1e1e1e;
+    padding:25px;
+    border-radius:10px;
+}
+
+input, select {
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:5px;
+    background:#2c2c2c;
+    color:#fff;
+}
+
+button {
+    width:100%;
+    padding:10px;
+    background:#4CAF50;
+    border:none;
+    color:white;
+    border-radius:5px;
+}
+
+.erro { color:#ff5252; text-align:center; }
+.sucesso { color:#4CAF50; text-align:center; }
+</style>
+
+<script>
+function validarForm() {
+    let nome = document.forms["formCadastro"]["nome"].value;
+    let email = document.forms["formCadastro"]["email"].value;
+    let senha = document.forms["formCadastro"]["senha"].value;
+    let pais = document.forms["formCadastro"]["pais"].value;
+
+    if (nome === "" || email === "" || senha === "" || pais === "") {
+        alert("Preencha todos os campos!");
+        return false;
+    }
+
+    if (!email.includes("@")) {
+        alert("Email inválido!");
+        return false;
+    }
+
+    return true;
+}
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<h2>Cadastro de Usuário</h2>
+
+<% if (erro != null) { %>
+    <div class="erro"><%= erro %></div>
+<% } %>
+
+<% if ("1".equals(sucesso)) { %>
+    <div class="sucesso">Usuário cadastrado com sucesso!</div>
+<% } %>
+
+<form name="formCadastro" action="CadastrarUsuarioServlet" method="post" onsubmit="return validarForm()">
+
+    <label>Nome</label>
+    <input type="text" name="nome" value="<%= nome != null ? nome : "" %>">
+
+    <label>Email</label>
+    <input type="email" name="email" value="<%= email != null ? email : "" %>">
+
+    <label>País</label>
+    <select name="pais">
+        <option value="">Selecione um país</option>
+
+        <option value="Brasil" <%= "Brasil".equals(pais) ? "selected" : "" %>>Brasil</option>
+        <option value="Portugal" <%= "Portugal".equals(pais) ? "selected" : "" %>>Portugal</option>
+        <option value="Estados Unidos" <%= "Estados Unidos".equals(pais) ? "selected" : "" %>>Estados Unidos</option>
+        <option value="Argentina" <%= "Argentina".equals(pais) ? "selected" : "" %>>Argentina</option>
+        <option value="Chile" <%= "Chile".equals(pais) ? "selected" : "" %>>Chile</option>
+        <option value="Japão" <%= "Japão".equals(pais) ? "selected" : "" %>>Japão</option>
+        <option value="Alemanha" <%= "Alemanha".equals(pais) ? "selected" : "" %>>Alemanha</option>
+        <option value="França" <%= "França".equals(pais) ? "selected" : "" %>>França</option>
+
+    </select>
+
+    <label>Senha</label>
+    <input type="password" name="senha">
+
+    <button type="submit">Cadastrar</button>
+
+</form>
+
+<br>
+
+<a href="ListaUsuarioServlet" style="color:#4CAF50;">← Voltar</a>
+
+</div>
+</div>
+
+</body>
+</html>

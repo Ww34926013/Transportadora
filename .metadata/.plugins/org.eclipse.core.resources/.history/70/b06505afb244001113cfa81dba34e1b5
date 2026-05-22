@@ -1,0 +1,71 @@
+package com.transporte.gerente;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
+@WebServlet("/LoginServlet")
+public class LoginServlet extends HttpServlet {
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        // 🔹 dados do formulário
+        String email = request.getParameter("email");
+        String senha = request.getParameter("senha");
+
+        // 🔥 evita erro de espaço/nulo
+        email = (email != null) ? email.trim() : "";
+        senha = (senha != null) ? senha.trim() : "";
+
+        String tipoUsuario;
+
+        // 🔹 validação simples de login
+        if ("admin@email.com".equalsIgnoreCase(email) && "123".equals(senha)) {
+            tipoUsuario = "ADMIN";
+        } else {
+            tipoUsuario = "USER";
+        }
+
+        // 🔹 cria sessão
+        HttpSession session = request.getSession(true);
+
+        session.setAttribute("usuarioLogado", email);
+        session.setAttribute("tipoUsuario", tipoUsuario);
+
+        // 🔹 DEBUG (remover depois)
+        System.out.println("LOGIN: " + email);
+        System.out.println("TIPO: " + tipoUsuario);
+
+        // 🔹 permissões
+        List<String> permissoes = new ArrayList<>();
+
+        if ("ADMIN".equals(tipoUsuario)) {
+
+            // ADMIN vê tudo
+            permissoes.add("USUARIO_VER");
+            permissoes.add("CLIENTE_VER");
+            permissoes.add("MOTORISTA_VER");
+            permissoes.add("VEICULO_VER");
+
+        } else {
+
+            // USER NÃO vê CLIENTE (corrigido)
+            permissoes.add("MOTORISTA_VER");
+            permissoes.add("VEICULO_VER");
+        }
+
+        session.setAttribute("permissoes", permissoes);
+
+        // 🔹 redireciona
+        response.sendRedirect(request.getContextPath() + "/index.jsp");
+    }
+}

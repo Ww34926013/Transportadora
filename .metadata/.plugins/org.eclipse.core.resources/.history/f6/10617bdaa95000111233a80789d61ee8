@@ -1,0 +1,182 @@
+package com.transporte.gerente;
+
+import com.transporte.bean.Frete;
+import com.transporte.bean.Usuario;
+
+import com.transporte.dao.*;
+
+import com.transporte.dao.freteDaoImp;
+
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.*;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.*;
+
+@WebServlet("/FreteServlet")
+public class FreteServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
+
+    private FreteDao dao;
+
+    @Override
+    public void init() {
+        dao = new freteDaoImp();
+    }
+
+    /* =========================
+       SALVAR (CORRIGIDO)
+    ========================== */
+    private void salvar(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+
+            Frete f = new Frete();
+
+            f.setRemetenteId(parseInt(request.getParameter("remetenteId")));
+            f.setDestinatarioId(parseInt(request.getParameter("destinatarioId")));
+            f.setMotoristaId(parseInt(request.getParameter("motoristaId")));
+            f.setVeiculoId(parseInt(request.getParameter("veiculoId")));
+
+            Usuario u = (Usuario) request.getSession().getAttribute("usuarioLogado");
+            f.setUsuarioId(u.getId());
+
+            f.setOrigemMunicipio(request.getParameter("origemMunicipio"));
+            f.setOrigemUf(request.getParameter("origemUf"));
+            f.setDestinoMunicipio(request.getParameter("destinoMunicipio"));
+            f.setDestinoUf(request.getParameter("destinoUf"));
+
+            f.setNaturezaCarga(request.getParameter("naturezaCarga"));
+
+            f.setPesoBrutoKg(parseBigDecimal(request.getParameter("pesoBrutoKg")));
+            f.setVolumes(parseInt(request.getParameter("volumes")));
+
+            f.setValorFreteBruto(parseBigDecimal(request.getParameter("valorFreteBruto")));
+
+            f.setIcmsAliquota(parseBigDecimalOrZero(request.getParameter("icmsAliquota")));
+
+            f.setDataPrevistaEntrega(parseDate(request.getParameter("dataPrevistaEntrega")));
+            f.setDataEntregaReal(parseDateTime(request.getParameter("dataEntregaReal")));
+
+            f.setDataEmissao(LocalDateTime.now());
+
+            f.setNumeroFrete(
+                "FRT-" + LocalDate.now().getYear() + "-" +
+                String.format("%05d", System.currentTimeMillis() % 100000)
+            );
+
+            validarDatasSafe(f);
+            calcularFinanceiro(f);
+
+            /* 🔥 CORREÇÃO MAIS IMPORTANTE */
+            definirStatusBanco(f);
+
+            dao.save(f);
+
+            response.sendRedirect("FreteServlet?action=listar&sucesso=1");
+
+        } catch (Exception e) {
+            throw new ServletException(e);
+        }
+    }
+
+    /* =========================
+       STATUS CORRIGIDO (OBRIGATÓRIO PRO BANCO)
+    ========================== */
+    private void definirStatusBanco(Frete f) {
+
+        if (f.getDataEntregaReal() != null) {
+
+            if (f.getDataPrevistaEntrega() != null &&
+                f.getDataEntregaReal().toLocalDate().isAfter(f.getDataPrevistaEntrega())) {
+
+                f.setStatus("ENTREGUE_COM_ATRASO");
+
+            } else {
+                f.setStatus("ENTREGUE");
+            }
+
+        } else {
+
+            if (f.getDataPrevistaEntrega() != null &&
+                LocalDate.now().isAfter(f.getDataPrevistaEntrega())) {
+
+                f.setStatus("ATRASADO");
+
+            } else {
+                f.setStatus("EM_TRANSITO");
+            }
+        }
+    }
+
+    /* =========================
+       VALIDAÇÃO SEGURA (SEM NPE)
+    ========================== */
+    private void validarDatasSafe(Frete f) {
+
+        if (f.getDataEmissao() == null) {
+            f.setDataEmissao(LocalDateTime.now());
+        }
+
+        if (f.getDataPrevistaEntrega() != null &&
+            f.getDataEmissao() != null &&
+            f.getDataPrevistaEntrega().isBefore(f.getDataEmissao().toLocalDate())) {
+
+            throw new RuntimeException("Previsão inválida");
+        }
+    }
+
+    /* =========================
+       FINANCEIRO
+    ========================== */
+    private void calcularFinanceiro(Frete f) {
+
+        BigDecimal icms = f.getIcmsAliquota() == null
+                ? BigDecimal.ZERO
+                : f.getIcmsAliquota();
+
+        BigDecimal valor = f.getValorFreteBruto() == null
+                ? BigDecimal.ZERO
+                : f.getValorFreteBruto();
+
+        BigDecimal icmsValor = valor
+                .multiply(icms)
+                .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
+
+        f.setIcmsValor(icmsValor);
+        f.setValorTotal(valor.add(icmsValor));
+    }
+
+    /* =========================
+       HELPERS
+    ========================== */
+    private Integer parseInt(String v) {
+        try { return (v == null || v.isEmpty()) ? null : Integer.parseInt(v); }
+        catch (Exception e) { return null; }
+    }
+
+    private BigDecimal parseBigDecimal(String v) {
+        try { return (v == null || v.isEmpty()) ? BigDecimal.ZERO : new BigDecimal(v); }
+        catch (Exception e) { return BigDecimal.ZERO; }
+    }
+
+    private BigDecimal parseBigDecimalOrZero(String v) {
+        try { return (v == null || v.isEmpty()) ? BigDecimal.ZERO : new BigDecimal(v); }
+        catch (Exception e) { return BigDecimal.ZERO; }
+    }
+
+    private LocalDate parseDate(String v) {
+        try { return (v == null || v.isEmpty()) ? null : LocalDate.parse(v); }
+        catch (Exception e) { return null; }
+    }
+
+    private LocalDateTime parseDateTime(String v) {
+        try { return (v == null || v.isEmpty()) ? null : LocalDateTime.parse(v); }
+        catch (Exception e) { return null; }
+    }
+}

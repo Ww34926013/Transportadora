@@ -1,0 +1,281 @@
+package com.transporte.gerente;
+
+import com.transporte.bean.Ocorrencia;
+
+import com.transporte.bo.OcorrenciaBo;
+
+import com.transporte.dao.OcorrenciaDao;
+import com.transporte.dao.OcorrenciaDaoImp;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+import java.time.LocalDateTime;
+
+@WebServlet("/OcorrenciaServlet")
+public class OcorrenciaServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
+
+    private OcorrenciaDao dao;
+
+    private OcorrenciaBo bo;
+
+    @Override
+    public void init() {
+
+        dao = new OcorrenciaDaoImp();
+
+        bo = new OcorrenciaBo();
+    }
+
+    /*
+     * GET
+     */
+    @Override
+    protected void doGet(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String action =
+            request.getParameter("action");
+
+        if (action == null) {
+
+            action = "listar";
+        }
+
+        switch(action) {
+
+            case "novo":
+
+                novo(request, response);
+                break;
+
+            case "listar":
+
+                listar(request, response);
+                break;
+
+            default:
+
+                listar(request, response);
+        }
+    }
+
+    /*
+     * POST
+     */
+    @Override
+    protected void doPost(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
+
+        String action =
+            request.getParameter("action");
+
+        if ("salvar".equals(action)) {
+
+            salvar(request, response);
+
+        } else {
+
+            response.sendRedirect(
+                "FreteServlet?action=listar"
+            );
+        }
+    }
+
+    /*
+     * NOVO
+     */
+    private void novo(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+
+            int freteId =
+                Integer.parseInt(
+                    request.getParameter("freteId")
+                );
+
+            request.setAttribute(
+                "freteId",
+                freteId
+            );
+
+            request.getRequestDispatcher(
+                "cadastroOcorrencia.jsp"
+            ).forward(request, response);
+
+        } catch(Exception e) {
+
+            e.printStackTrace();
+
+            response.sendRedirect(
+                "FreteServlet?action=listar"
+            );
+        }
+    }
+
+    /*
+     * LISTAR
+     */
+    private void listar(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+
+            int freteId =
+                Integer.parseInt(
+                    request.getParameter("freteId")
+                );
+
+            request.setAttribute(
+                "listaOcorrencias",
+                dao.findByFrete(freteId)
+            );
+
+            request.setAttribute(
+                "freteId",
+                freteId
+            );
+
+            request.getRequestDispatcher(
+                "listaOcorrencia.jsp"
+            ).forward(request, response);
+
+        } catch(Exception e) {
+
+            e.printStackTrace();
+
+            response.sendRedirect(
+                "FreteServlet?action=listar"
+            );
+        }
+    }
+
+    /*
+     * SALVAR
+     */
+    private void salvar(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        try {
+
+            Ocorrencia o =
+                montarOcorrencia(request);
+
+            /*
+             * BO
+             */
+            bo.validar(o);
+
+            dao.save(o);
+
+            response.sendRedirect(
+
+                "OcorrenciaServlet?action=listar&freteId=" +
+
+                o.getFreteId()
+            );
+
+        } catch(Exception e) {
+
+            e.printStackTrace();
+
+            request.setAttribute(
+                "erro",
+                e.getMessage()
+            );
+
+            request.setAttribute(
+                "freteId",
+                request.getParameter("freteId")
+            );
+
+            request.getRequestDispatcher(
+                "cadastroOcorrencia.jsp"
+            ).forward(request, response);
+        }
+    }
+
+    /*
+     * MONTAR OCORRENCIA
+     */
+    private Ocorrencia montarOcorrencia(
+            HttpServletRequest request) {
+
+        Ocorrencia o =
+            new Ocorrencia();
+
+        o.setFreteId(
+
+            Integer.parseInt(
+                request.getParameter("freteId")
+            )
+        );
+
+        o.setTipoOcorrencia(
+            request.getParameter("tipoOcorrencia")
+        );
+
+        o.setMunicipio(
+            request.getParameter("municipio")
+        );
+
+        o.setUf(
+            request.getParameter("uf")
+        );
+
+        o.setDescricao(
+            request.getParameter("descricao")
+        );
+
+        o.setNomeRecebedor(
+            request.getParameter("nomeRecebedor")
+        );
+
+        o.setDocumentoRecebedor(
+            request.getParameter("documentoRecebedor")
+        );
+
+        /*
+         * DATA/HORA
+         */
+        String dataHora =
+            request.getParameter("dataHora");
+
+        if (dataHora != null &&
+            !dataHora.isEmpty()) {
+
+            if (dataHora.length() == 16) {
+
+                dataHora =
+                    dataHora + ":00";
+            }
+
+            o.setDataHora(
+                LocalDateTime.parse(dataHora)
+            );
+        }
+
+        return o;
+    }
+}

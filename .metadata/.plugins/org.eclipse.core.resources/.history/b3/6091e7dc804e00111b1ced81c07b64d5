@@ -1,0 +1,391 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+
+<title>Cliente - Cadastro</title>
+
+<style>
+
+/* =========================
+   THEME
+========================= */
+
+:root{
+    --bg:#0b0f1a;
+    --card:#121a2a;
+    --card2:#0f1726;
+    --text:#e5e7eb;
+    --muted:#94a3b8;
+    --primary:#3b82f6;
+    --border:#1f2a44;
+}
+
+/* BODY */
+body{
+    margin:0;
+    background:var(--bg);
+    font-family:Segoe UI;
+    color:var(--text);
+    display:flex;
+    justify-content:center;
+    padding-bottom:90px; /* espaço pras abas */
+}
+
+/* CONTAINER */
+.container{
+    width:100%;
+    max-width:1100px;
+}
+
+/* CARD */
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:25px;
+    margin-top:20px;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.voltar{
+    color:var(--primary);
+    text-decoration:none;
+}
+
+/* MSG */
+.msg{
+    padding:10px;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+
+.error{background:#2a0f0f;color:#ef4444;}
+.success{background:#0f2a17;color:#22c55e;}
+
+/* =========================
+   INPUTS
+========================= */
+
+label{
+    font-size:12px;
+    color:var(--muted);
+}
+
+input, select, textarea{
+    width:100%;
+    padding:12px;
+    margin:8px 0 15px 0;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#0b1220;
+    color:var(--text);
+}
+
+.grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.grid-3{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:15px;
+}
+
+/* =========================
+   CONTEÚDO ABAS
+========================= */
+
+.tab-content{
+    display:none;
+}
+
+.tab-content.active{
+    display:block;
+}
+
+/* =========================
+   ABAS INFERIORES
+========================= */
+
+.bottom-tabs{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    height:70px;
+    background:var(--card);
+    border-top:1px solid var(--border);
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    z-index:1000;
+}
+
+.tab-btn{
+    flex:1;
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    cursor:pointer;
+    padding:10px;
+}
+
+.tab-btn.active{
+    color:var(--primary);
+}
+
+.tab-btn:hover{
+    color:#fff;
+}
+
+/* BOTÃO SALVAR */
+.btn{
+    width:100%;
+    padding:12px;
+    background:var(--primary);
+    border:none;
+    border-radius:10px;
+    color:white;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<!-- HEADER -->
+<div class="header">
+    <a class="voltar" href="ClienteServlet?action=listar">⬅ Voltar</a>
+    <h2>Cliente</h2>
+</div>
+
+<c:if test="${not empty erro}">
+    <div class="msg error">${erro}</div>
+</c:if>
+
+<form action="ClienteServlet" method="post">
+
+<input type="hidden" name="action" value="salvar">
+
+<!-- =========================
+   ABA 1
+========================= -->
+<div id="tab1" class="tab-content active">
+
+<div class="grid-2">
+
+    <div>
+        <label>Razão Social</label>
+        <input name="razaoSocial">
+    </div>
+
+    <div>
+        <label>Nome Fantasia</label>
+        <input name="nomeFantasia">
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Tipo Pessoa</label>
+        <select name="tipoPessoa">
+            <option>PF</option>
+            <option>PJ</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Documento</label>
+        <input name="documento">
+    </div>
+
+</div>
+
+</div>
+
+<!-- =========================
+   ABA 2
+========================= -->
+<div id="tab2" class="tab-content">
+
+<div class="grid-2">
+
+    <div>
+        <label>Tipo Cliente</label>
+        <select name="tipoCliente">
+            <option>REMETENTE</option>
+            <option>DESTINATARIO</option>
+            <option>AMBOS</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Status</label>
+        <select name="status">
+            <option>Ativo</option>
+            <option>Inativo</option>
+            <option>Bloqueado</option>
+        </select>
+    </div>
+
+</div>
+
+</div>
+
+<!-- =========================
+   ABA 3
+========================= -->
+<div id="tab3" class="tab-content">
+
+<div class="grid-3">
+
+    <div>
+        <label>CEP</label>
+        <input id="cep" name="cep">
+    </div>
+
+    <div>
+        <label>UF</label>
+        <input id="uf" name="uf">
+    </div>
+
+    <div>
+        <label>Cidade</label>
+        <input id="municipio" name="municipio">
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Rua</label>
+        <input id="logradouro" name="logradouro">
+    </div>
+
+    <div>
+        <label>Número</label>
+        <input name="numero">
+    </div>
+
+</div>
+
+</div>
+
+<!-- =========================
+   ABA 4
+========================= -->
+<div id="tab4" class="tab-content">
+
+<div class="grid-2">
+
+    <div>
+        <label>Telefone</label>
+        <input name="telefone">
+    </div>
+
+    <div>
+        <label>Email</label>
+        <input name="email">
+    </div>
+
+</div>
+
+</div>
+
+<!-- =========================
+   SALVAR
+========================= -->
+<button class="btn" type="submit">
+    Salvar Cliente
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+<!-- =========================
+   ABAS INFERIORES
+========================= -->
+
+<div class="bottom-tabs">
+
+<div class="tab-btn active" onclick="openTab('tab1', this)">Geral</div>
+<div class="tab-btn" onclick="openTab('tab2', this)">Status</div>
+<div class="tab-btn" onclick="openTab('tab3', this)">Endereço</div>
+<div class="tab-btn" onclick="openTab('tab4', this)">Contato</div>
+
+</div>
+
+<script>
+
+/* =========================
+   TROCA DE ABAS
+========================= */
+
+function openTab(tab, el){
+
+    document.querySelectorAll('.tab-content')
+    .forEach(t => t.classList.remove('active'));
+
+    document.querySelectorAll('.tab-btn')
+    .forEach(t => t.classList.remove('active'));
+
+    document.getElementById(tab).classList.add('active');
+
+    el.classList.add('active');
+}
+
+/* =========================
+   CEP
+========================= */
+
+document.getElementById("cep").addEventListener("blur", function(){
+
+    let cep = this.value.replace(/\D/g,'');
+
+    if(cep.length !== 8) return;
+
+    fetch("https://viacep.com.br/ws/" + cep + "/json/")
+    .then(r => r.json())
+    .then(d => {
+
+        if(d.erro) return;
+
+        document.getElementById("logradouro").value = d.logradouro || "";
+        document.getElementById("bairro")?.value = d.bairro || "";
+        document.getElementById("uf").value = d.uf || "";
+        document.getElementById("municipio").value = d.localidade || "";
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

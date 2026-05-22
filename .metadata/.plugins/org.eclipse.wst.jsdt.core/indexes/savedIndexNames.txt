@@ -1,0 +1,8 @@
+INDEX VERSION 1.4+/home/well/Documentos/Transportadora/.metadata/.plugins/org.eclipse.wst.jsdt.core/indexes
+1874772170.index
+798911722.index
+620623307.index
+3937855186.index
+1036257120.index
+2919464511.index
+691973870.index

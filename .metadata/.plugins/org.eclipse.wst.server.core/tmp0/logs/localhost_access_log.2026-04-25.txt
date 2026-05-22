@@ -1,0 +1,5 @@
+127.0.0.1 - - [25/Apr/2026:13:18:17 -0300] "GET / HTTP/1.1" 404 764
+0:0:0:0:0:0:0:1 - - [25/Apr/2026:13:18:18 -0300] "GET /transporte/cadastroUsuario.jsp HTTP/1.1" 200 2112
+0:0:0:0:0:0:0:1 - - [25/Apr/2026:13:18:18 -0300] "GET /favicon.ico HTTP/1.1" 404 775
+0:0:0:0:0:0:0:1 - - [25/Apr/2026:13:18:52 -0300] "GET /transporte/ListaUsuarioServlet HTTP/1.1" 200 4432
+0:0:0:0:0:0:0:1 - - [25/Apr/2026:13:18:52 -0300] "GET /transporte/ListaUsuarioServlet HTTP/1.1" 200 4432

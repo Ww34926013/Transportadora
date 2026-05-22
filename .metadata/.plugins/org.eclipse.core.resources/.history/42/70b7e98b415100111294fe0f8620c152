@@ -1,0 +1,297 @@
+package com.transporte.gerente;
+
+import com.transporte.bean.Ocorrencia;
+
+import com.transporte.bo.OcorrenciaBo;
+
+import com.transporte.dao.OcorrenciaDao;
+import com.transporte.dao.OcorrenciaDaoImp;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+
+import java.time.LocalDateTime;
+
+@WebServlet("/OcorrenciaServlet")
+public class OcorrenciaServlet
+        extends HttpServlet {
+
+    private static final long serialVersionUID = 1L;
+
+    private OcorrenciaDao dao;
+
+    private OcorrenciaBo bo;
+
+    @Override
+    public void init() {
+
+        dao =
+            new OcorrenciaDaoImp();
+
+        bo =
+            new OcorrenciaBo();
+    }
+
+    @Override
+    protected void doGet(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String action =
+            request.getParameter("action");
+
+        if(action == null) {
+
+            action = "listar";
+        }
+
+        switch(action) {
+
+            case "novo":
+
+                novo(request, response);
+                break;
+
+            case "listar":
+
+                listar(request, response);
+                break;
+
+            default:
+
+                listar(request, response);
+        }
+    }
+
+    @Override
+    protected void doPost(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
+
+        String action =
+            request.getParameter("action");
+
+        if("salvar".equals(action)) {
+
+            salvar(request, response);
+
+        } else if("excluir".equals(action)) {
+
+            excluir(request, response);
+        }
+    }
+
+    /*
+     * NOVO
+     */
+    private void novo(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        request.setAttribute(
+            "freteId",
+            request.getParameter("freteId")
+        );
+
+        request.getRequestDispatcher(
+            "cadastroOcorrencia.jsp"
+        ).forward(request, response);
+    }
+
+    /*
+     * LISTAR
+     */
+    private void listar(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        int freteId =
+            Integer.parseInt(
+                request.getParameter("freteId")
+            );
+
+        request.setAttribute(
+            "listaOcorrencias",
+            dao.listarPorFrete(freteId)
+        );
+
+        request.setAttribute(
+            "freteId",
+            freteId
+        );
+
+        request.getRequestDispatcher(
+            "listaOcorrencia.jsp"
+        ).forward(request, response);
+    }
+
+    /*
+     * SALVAR
+     */
+    private void salvar(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException, ServletException {
+
+        try {
+
+            Ocorrencia o =
+                montar(request);
+
+            bo.validar(o);
+
+            dao.save(o);
+
+            response.sendRedirect(
+
+                "OcorrenciaServlet?action=listar&freteId="
+
+                + o.getFreteId()
+
+                + "&sucesso=1"
+            );
+
+        } catch(Exception e) {
+
+            request.setAttribute(
+                "erro",
+                e.getMessage()
+            );
+
+            request.setAttribute(
+                "freteId",
+                request.getParameter("freteId")
+            );
+
+            try {
+
+                request.getRequestDispatcher(
+                    "cadastroOcorrencia.jsp"
+                ).forward(request, response);
+
+            } catch(Exception ex) {
+
+                throw new RuntimeException(ex);
+            }
+        }
+    }
+
+    /*
+     * EXCLUIR
+     */
+    private void excluir(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException {
+
+        try {
+
+            int id =
+                Integer.parseInt(
+                    request.getParameter("id")
+                );
+
+            int freteId =
+                Integer.parseInt(
+                    request.getParameter("freteId")
+                );
+
+            dao.delete(id);
+
+            response.sendRedirect(
+
+                "OcorrenciaServlet?action=listar&freteId="
+
+                + freteId
+
+                + "&excluido=1"
+            );
+
+        } catch(Exception e) {
+
+            e.printStackTrace();
+
+            response.sendRedirect(
+                "FreteServlet?action=listar"
+            );
+        }
+    }
+
+    /*
+     * MONTAR
+     */
+    private Ocorrencia montar(
+            HttpServletRequest request) {
+
+        Ocorrencia o =
+            new Ocorrencia();
+
+        o.setFreteId(
+
+            Integer.parseInt(
+                request.getParameter("freteId")
+            )
+        );
+
+        o.setTipoOcorrencia(
+            request.getParameter(
+                "tipoOcorrencia"
+            )
+        );
+
+        String dataHora =
+            request.getParameter(
+                "dataHora"
+            );
+
+        if(dataHora.length() == 16) {
+
+            dataHora += ":00";
+        }
+
+        o.setDataHora(
+            LocalDateTime.parse(dataHora)
+        );
+
+        o.setMunicipio(
+            request.getParameter(
+                "municipio"
+            )
+        );
+
+        o.setUf(
+            request.getParameter("uf")
+        );
+
+        o.setDescricao(
+            request.getParameter(
+                "descricao"
+            )
+        );
+
+        o.setNomeRecebedor(
+            request.getParameter(
+                "nomeRecebedor"
+            )
+        );
+
+        o.setDocumentoRecebedor(
+            request.getParameter(
+                "documentoRecebedor"
+            )
+        );
+
+        return o;
+    }
+}

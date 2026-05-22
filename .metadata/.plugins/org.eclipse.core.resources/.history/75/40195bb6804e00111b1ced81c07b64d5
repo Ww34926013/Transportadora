@@ -1,0 +1,420 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+
+<title>Cliente - Cadastro</title>
+
+<style>
+
+/* =========================
+   TEMA ERP
+========================= */
+
+:root{
+    --bg:#0b0f1a;
+    --card:#121a2a;
+    --card2:#0f1726;
+    --text:#e5e7eb;
+    --muted:#94a3b8;
+    --primary:#3b82f6;
+    --border:#1f2a44;
+}
+
+body{
+    margin:0;
+    background:var(--bg);
+    font-family:Segoe UI;
+    color:var(--text);
+    display:flex;
+    justify-content:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:1100px;
+}
+
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:25px;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.voltar{
+    color:var(--primary);
+    text-decoration:none;
+}
+
+/* =========================
+   ABAS
+========================= */
+
+.tabs{
+    display:flex;
+    gap:10px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:20px;
+}
+
+.tab{
+    padding:10px 15px;
+    cursor:pointer;
+    color:var(--muted);
+    border-bottom:2px solid transparent;
+}
+
+.tab.active{
+    color:var(--primary);
+    border-bottom:2px solid var(--primary);
+}
+
+/* CONTEÚDO ABA */
+.tab-content{
+    display:none;
+}
+
+.tab-content.active{
+    display:block;
+}
+
+/* INPUTS */
+label{
+    font-size:12px;
+    color:var(--muted);
+    display:block;
+    margin-bottom:5px;
+}
+
+input, select, textarea{
+    width:100%;
+    padding:12px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#0b1220;
+    color:var(--text);
+    margin-bottom:15px;
+}
+
+.grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+
+.grid-3{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:15px;
+}
+
+/* BOTÃO */
+.btn{
+    width:100%;
+    padding:12px;
+    background:var(--primary);
+    border:none;
+    border-radius:10px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* MSG */
+.msg{
+    padding:10px;
+    margin-bottom:15px;
+    border-radius:8px;
+}
+
+.error{background:#2a0f0f;color:#ef4444;}
+.success{background:#0f2a17;color:#22c55e;}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<!-- HEADER -->
+<div class="header">
+    <a class="voltar" href="ClienteServlet?action=listar">⬅ Voltar</a>
+    <h2>Novo Cliente</h2>
+</div>
+
+<c:if test="${not empty erro}">
+    <div class="msg error">${erro}</div>
+</c:if>
+
+<form action="ClienteServlet" method="post">
+
+<input type="hidden" name="action" value="salvar">
+
+<!-- =========================
+   ABAS MENU
+========================= -->
+<div class="tabs">
+
+    <div class="tab active" onclick="openTab('geral')">Geral</div>
+    <div class="tab" onclick="openTab('documentos')">Documentos</div>
+    <div class="tab" onclick="openTab('endereco')">Endereço</div>
+    <div class="tab" onclick="openTab('contato')">Contato</div>
+    <div class="tab" onclick="openTab('config')">Config</div>
+
+</div>
+
+<!-- =========================
+   ABA GERAL
+========================= -->
+<div id="geral" class="tab-content active">
+
+<div class="grid-2">
+
+    <div>
+        <label>Razão Social</label>
+        <input name="razaoSocial" required>
+    </div>
+
+    <div>
+        <label>Nome Fantasia</label>
+        <input name="nomeFantasia">
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Tipo Pessoa</label>
+        <select name="tipoPessoa">
+            <option>PF</option>
+            <option>PJ</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Tipo Cliente</label>
+        <select name="tipoCliente">
+            <option>REMETENTE</option>
+            <option>DESTINATARIO</option>
+            <option>AMBOS</option>
+        </select>
+    </div>
+
+</div>
+
+</div>
+
+<!-- =========================
+   DOCUMENTOS
+========================= -->
+<div id="documentos" class="tab-content">
+
+<div class="grid-2">
+
+    <div>
+        <label>CPF / CNPJ</label>
+        <input name="documento" id="documento">
+    </div>
+
+    <div>
+        <label>Status</label>
+        <select name="status">
+            <option>Ativo</option>
+            <option>Inativo</option>
+            <option>Bloqueado</option>
+        </select>
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Inscrição Estadual</label>
+        <input name="inscricaoEstadual">
+    </div>
+
+    <div>
+        <label>Inscrição Municipal</label>
+        <input name="inscricaoMunicipal">
+    </div>
+
+</div>
+
+</div>
+
+<!-- =========================
+   ENDEREÇO
+========================= -->
+<div id="endereco" class="tab-content">
+
+<div class="grid-3">
+
+    <div>
+        <label>CEP</label>
+        <input id="cep" name="cep">
+    </div>
+
+    <div>
+        <label>UF</label>
+        <input id="uf" name="uf">
+    </div>
+
+    <div>
+        <label>Cidade</label>
+        <input id="municipio" name="municipio">
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Logradouro</label>
+        <input id="logradouro" name="logradouro">
+    </div>
+
+    <div>
+        <label>Número</label>
+        <input name="numero">
+    </div>
+
+</div>
+
+<div class="grid-2">
+
+    <div>
+        <label>Bairro</label>
+        <input id="bairro" name="bairro">
+    </div>
+
+    <div>
+        <label>Complemento</label>
+        <input name="complemento">
+    </div>
+
+</div>
+
+</div>
+
+<!-- =========================
+   CONTATO
+========================= -->
+<div id="contato" class="tab-content">
+
+<div class="grid-2">
+
+    <div>
+        <label>Telefone</label>
+        <input name="telefone">
+    </div>
+
+    <div>
+        <label>Email</label>
+        <input name="email">
+    </div>
+
+</div>
+
+<label>Observação</label>
+<textarea name="observacao"></textarea>
+
+</div>
+
+<!-- =========================
+   CONFIG
+========================= -->
+<div id="config" class="tab-content">
+
+<label>
+<input type="checkbox" name="issRetidoFonte">
+ISS Retido
+</label>
+
+<label>
+<input type="checkbox" name="consumidorFinal">
+Consumidor Final
+</label>
+
+<label>
+<input type="checkbox" name="produtorRural">
+Produtor Rural
+</label>
+
+</div>
+
+<button class="btn" type="submit">
+    Salvar Cliente
+</button>
+
+</form>
+
+</div>
+</div>
+
+<script>
+
+/* =========================
+   ABAS JS
+========================= */
+
+function openTab(tab){
+
+    document.querySelectorAll('.tab-content')
+    .forEach(t => t.classList.remove('active'));
+
+    document.querySelectorAll('.tab')
+    .forEach(t => t.classList.remove('active'));
+
+    document.getElementById(tab).classList.add('active');
+
+    event.target.classList.add('active');
+}
+
+/* =========================
+   CEP
+========================= */
+
+document.getElementById("cep").addEventListener("blur", function(){
+
+    let cep = this.value.replace(/\D/g,'');
+
+    if(cep.length !== 8) return;
+
+    fetch("https://viacep.com.br/ws/" + cep + "/json/")
+    .then(r => r.json())
+    .then(d => {
+
+        if(d.erro) return;
+
+        document.getElementById("logradouro").value = d.logradouro || "";
+        document.getElementById("bairro").value = d.bairro || "";
+        document.getElementById("uf").value = d.uf || "";
+        document.getElementById("municipio").value = d.localidade || "";
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,316 @@
+<%@ page contentType="text/html; charset=UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<title>Ocorrências do Frete</title>
+
+<style>
+
+:root{
+    --bg:#0f172a;
+    --panel:#111827;
+    --line:#1e293b;
+    --primary:#2563eb;
+    --danger:#dc2626;
+    --text:#ffffff;
+    --muted:#94a3b8;
+}
+
+*{box-sizing:border-box;}
+
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial, sans-serif;
+}
+
+/* CONTAINER */
+.container{
+    width:92%;
+    margin:30px auto;
+}
+
+/* CARD PRINCIPAL */
+.card{
+    background:var(--panel);
+    border-radius:16px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+/* TOPO */
+.topo{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+    gap:10px;
+}
+
+h2{
+    margin:0;
+    font-size:22px;
+}
+
+small{
+    color:var(--muted);
+}
+
+/* BOTÕES */
+.btn{
+    border:none;
+    padding:10px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    color:white;
+    transition:0.2s;
+}
+
+.btn:hover{
+    transform:scale(1.05);
+}
+
+.btn-novo{
+    background:var(--primary);
+}
+
+.btn-delete{
+    background:var(--danger);
+}
+
+/* TABELA */
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    overflow:hidden;
+    border-radius:10px;
+}
+
+th{
+    background:#1e293b;
+    padding:14px;
+    text-align:left;
+    font-size:13px;
+}
+
+td{
+    padding:14px;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+}
+
+tr:hover{
+    background:#162033;
+}
+
+/* TIPOS (BADGES) */
+.badge{
+    padding:5px 12px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:bold;
+    display:inline-block;
+}
+
+.saida{background:#2563eb;}
+.rota{background:#f59e0b;}
+.tentativa{background:#a855f7;}
+.entrega{background:#22c55e;}
+.avaria{background:#ef4444;}
+.extravio{background:#991b1b;}
+.outros{background:#64748b;}
+
+/* RECEBEDOR */
+.recebedor strong{
+    display:block;
+    font-weight:bold;
+}
+
+.recebedor small{
+    color:var(--muted);
+}
+
+/* VAZIO */
+.vazio{
+    text-align:center;
+    padding:40px;
+    color:var(--muted);
+}
+
+/* RESPONSIVO */
+@media(max-width:768px){
+    table{
+        font-size:12px;
+    }
+
+    .topo{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<!-- TOPO -->
+<div class="topo">
+
+    <div>
+        <h2>📍 Ocorrências do Frete</h2>
+        <small>Frete ID: ${freteId}</small>
+    </div>
+
+    <button class="btn btn-novo"
+        onclick="window.location.href='OcorrenciaServlet?action=novo&freteId=${freteId}'">
+        ➕ Nova Ocorrência
+    </button>
+
+</div>
+
+<!-- TABELA -->
+<table>
+
+<thead>
+<tr>
+    <th>ID</th>
+    <th>Tipo</th>
+    <th>Data/Hora</th>
+    <th>Local</th>
+    <th>Descrição</th>
+    <th>Recebedor</th>
+    <th>Ações</th>
+</tr>
+</thead>
+
+<tbody>
+
+<c:choose>
+
+<c:when test="${empty listaOcorrencias}">
+    <tr>
+        <td colspan="7" class="vazio">
+            Nenhuma ocorrência registrada.
+        </td>
+    </tr>
+</c:when>
+
+<c:otherwise>
+
+<c:forEach var="o" items="${listaOcorrencias}">
+
+<tr>
+
+    <td>${o.id}</td>
+
+    <!-- TIPO -->
+    <td>
+        <span class="badge
+            <c:choose>
+                <c:when test="${o.tipoOcorrencia eq 'Saída do Pátio'}">saida</c:when>
+                <c:when test="${o.tipoOcorrencia eq 'Em Rota'}">rota</c:when>
+                <c:when test="${o.tipoOcorrencia eq 'Tentativa de Entrega'}">tentativa</c:when>
+                <c:when test="${o.tipoOcorrencia eq 'Entrega Realizada'}">entrega</c:when>
+                <c:when test="${o.tipoOcorrencia eq 'Avaria'}">avaria</c:when>
+                <c:when test="${o.tipoOcorrencia eq 'Extravio'}">extravio</c:when>
+                <c:otherwise>outros</c:otherwise>
+            </c:choose>
+        ">
+            ${o.tipoOcorrencia}
+        </span>
+    </td>
+
+    <!-- DATA (CORRIGIDO) -->
+    <td>
+        ${o.dataHoraFormatted}
+    </td>
+
+    <!-- LOCAL -->
+    <td>
+        ${o.municipio}/${o.uf}
+    </td>
+
+    <!-- DESCRIÇÃO -->
+    <td>
+        <c:choose>
+            <c:when test="${empty o.descricao}">
+                -
+            </c:when>
+            <c:otherwise>
+                ${o.descricao}
+            </c:otherwise>
+        </c:choose>
+    </td>
+
+    <!-- RECEBEDOR -->
+    <td>
+
+        <c:choose>
+
+            <c:when test="${not empty o.nomeRecebedor}">
+
+                <div class="recebedor">
+                    <strong>${o.nomeRecebedor}</strong>
+                    <small>${o.documentoRecebedor}</small>
+                </div>
+
+            </c:when>
+
+            <c:otherwise>
+                -
+            </c:otherwise>
+
+        </c:choose>
+
+    </td>
+
+    <!-- AÇÕES -->
+    <td>
+
+        <form action="OcorrenciaServlet"
+              method="post"
+              onsubmit="return confirm('Deseja realmente excluir esta ocorrência?')">
+
+            <input type="hidden" name="action" value="excluir">
+            <input type="hidden" name="id" value="${o.id}">
+            <input type="hidden" name="freteId" value="${freteId}">
+
+            <button type="submit" class="btn btn-delete">
+                🗑 Excluir
+            </button>
+
+        </form>
+
+    </td>
+
+</tr>
+
+</c:forEach>
+
+</c:otherwise>
+
+</c:choose>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</body>
+</html>
